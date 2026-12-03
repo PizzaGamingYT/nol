@@ -11,6 +11,7 @@ you can play by using the awesome domain at [nolsgames.xyz](https://nolsgames.xy
 we have a super awesome auto-updating file that can be downloaded with our terminal found [here](https://tinyurl.com/n-gmtm)!
 
 <br>
+
 ## partnerships
 we currently have 1 developer on my team
 we have 0 partnerships.
@@ -19,6 +20,7 @@ if you would like to partner with me to get a copy of nolsgames on your own webs
 you are not just allowed to use my website, please notify me and i am very willing to a partnership.
 
 <br>
+
 ## DMCA, Copyright, and other Legal stuff
 
 for any legal questions, please email me at [nol@nolsgames.xyz](mailto:nol@nolsgames.xyz)
