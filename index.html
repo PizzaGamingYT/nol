@@ -3382,7 +3382,6 @@ Nol’sGames Terms of Use & Privacy Policy
             letters.forEach(l => {
                 const sec = document.createElement('div');
                 sec.className = 'section';
-                sec.id = 'favoritesSection';
                 sec.id = 'sec' + l;
                 const title = document.createElement('h2');
                 title.textContent = l;
@@ -3569,7 +3568,7 @@ Nol’sGames Terms of Use & Privacy Policy
                 const defaultPreset = {
                     name: "Nol'sGames",
                     icon: "",
-                    key: "\\\\",
+                    key: "\\",
                     link: "https://google.com"
                 };
                 localStorage.setItem('preset', JSON.stringify(defaultPreset));
