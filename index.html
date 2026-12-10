@@ -2993,7 +2993,8 @@
             const lower = String(game).toLowerCase();
             const encoded = encodeURIComponent(game + ".html");
             const url = lower.startsWith("ng") ?
-                `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/specialgames/${encoded}` :
+				// for copyright and DMCA protection, we use a seperate repo for copyrighted content.
+                `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nolspecial/${encoded}` :
                 lower.startsWith("dv") ?
                 `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/devuses/${encoded}` :
                 `https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}`;
