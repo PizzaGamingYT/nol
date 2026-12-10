@@ -1,6 +1,7 @@
 window.files = [
 "ngEaglyMCEaglercraft1.20",
 "ngcloverpit",
+"ngnitrocar",
 "nghollowknight",
 "nghollowknightsilksong",
 "ngBuckshotRoulette",
