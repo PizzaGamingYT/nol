@@ -351,35 +351,258 @@
             background: #ff4d00;
         }
 
+
+
         #tocModal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000d;
+            inset: 0;
             display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, .82);
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
             z-index: 10000;
         }
 
-        .modal {
-            background: #111;
-            margin: 5% auto;
-            padding: 20px;
-            width: 60%;
-            max-height: 80%;
-            overflow: auto;
-            border-radius: 16px;
+        /* Make the hidden attribute work even when CSS sets display */
+        #tocModal [hidden] {
+            display: none !important;
         }
 
-        .modal button {
-            background: #ff4d00;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            margin: 10px;
+        #tocModal .modal {
+            width: min(760px, 100%);
+            max-height: min(850px, 90vh);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #151515;
+            color: #fff;
+            border: 1px solid #333;
+            border-top: 4px solid #ff4d00;
+            border-radius: 18px;
+            box-shadow: 0 20px 80px #000b;
+            box-sizing: border-box;
+        }
+
+        .toc-header {
+            flex: 0 0 auto;
+            padding: 22px 25px 15px;
+            border-bottom: 1px solid #303030;
+        }
+
+        .toc-header h2 {
+            margin: 0 0 7px;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .toc-description {
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .toc-version {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 9px;
+            background: #292929;
+            border: 1px solid #444;
+            border-radius: 7px;
+            color: #ff7138;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .toc-version:empty {
+            display: none;
+        }
+
+        .toc-content {
+            padding: 22px 25px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1 1 auto;
+            min-height: 0;
+            line-height: 1.7;
+            scrollbar-width: thin;
+            scrollbar-color: #ff4d00 #222;
+            overscroll-behavior: contain;
+        }
+
+        .toc-content h2,
+        .toc-content h3 {
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .toc-content h3 {
+            margin-top: 25px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid #333;
+        }
+
+        .toc-content p,
+        .toc-content li {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .toc-content strong,
+        .toc-content b {
+            color: #fff;
+        }
+
+        .toc-content a {
+            color: #ff7138;
+            text-decoration: underline;
+            text-decoration-color: #ff713866;
+            text-underline-offset: 3px;
+        }
+
+        .toc-content a:hover {
+            color: #ff9a70;
+        }
+
+        .toc-footer {
+            flex: 0 0 auto;
+            padding: 17px 22px;
+            border-top: 1px solid #303030;
+            background: #191919;
+        }
+
+        .toc-agreement {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            color: #bbb;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .toc-agreement label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
             cursor: pointer;
         }
+
+        .toc-agreement input {
+            margin-top: 3px;
+            accent-color: #ff4d00;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .toc-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .toc-actions button,
+        .toc-close {
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-family: "Commissioner", sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .2s, border-color .2s, transform .2s;
+        }
+
+        .toc-accept {
+            background: #ff4d00;
+            color: #fff;
+            border: 2px solid #ff4d00;
+        }
+
+        .toc-accept:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .toc-accept:not(:disabled):hover {
+            background: #e84400;
+            border-color: #e84400;
+            transform: translateY(-1px);
+        }
+
+        .toc-decline {
+            background: #292929;
+            color: #fff;
+            border: 2px solid #444;
+        }
+
+        .toc-decline:hover {
+            background: #383838;
+            border-color: #666;
+        }
+
+        .toc-close {
+            display: block;
+            margin-left: auto;
+            background: #292929;
+            color: #fff;
+            border: 2px solid #444;
+        }
+
+        .toc-close:hover {
+            background: #383838;
+            border-color: #666;
+        }
+
+        .toc-decline-confirm {
+            display: block;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #733;
+            background: #281717;
+            border-radius: 12px;
+        }
+
+        .toc-decline-confirm p {
+            color: #ddd;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            #tocModal {
+                padding: 9px;
+            }
+
+            #tocModal .modal {
+                max-height: 94vh;
+            }
+
+            .toc-header,
+            .toc-content {
+                padding: 17px;
+            }
+
+            .toc-footer {
+                padding: 14px 17px;
+            }
+
+            .toc-actions {
+                flex-direction: column;
+            }
+
+            .toc-actions button {
+                width: 100%;
+            }
+        }
+
+
 
         #presetModal {
             position: fixed;
@@ -2458,6 +2681,34 @@
                 translate: 0 -7px;
             }
         }
+
+
+        /* FINAL TERMS MODAL POSITIONING OVERRIDE */
+        #tocModal {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            display: none;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 18px !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            z-index: 100000 !important;
+        }
+
+        #tocModal .modal {
+            position: relative !important;
+            inset: auto !important;
+            transform: none !important;
+            margin: auto !important;
+            width: min(760px, 100%) !important;
+            max-width: 760px !important;
+            flex: 0 1 760px !important;
+            max-height: 90vh !important;
+        }
     </style>
 </head>
 
@@ -2487,9 +2738,72 @@
             <input id="search" placeholder="Search games...">
         </div>
     </div>
+
     <div id="tocModal">
-        <div class="modal" id="tocContent"></div>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tocTitle">
+
+            <div class="toc-header">
+                <h2 id="tocTitle">Nol’sGames Terms of Use & Privacy Policy</h2>
+
+                <p class="toc-description">
+                    Before playing, please review the Terms of Use and
+                    Privacy Policy. They explain the rules for using
+                    Nol’sGames, how the website operates, and how
+                    information is handled.
+                </p>
+
+                <span class="toc-version" id="tocVersion"></span>
+            </div>
+
+            <div class="toc-content" id="tocContent"></div>
+
+            <div class="toc-footer">
+
+                <div id="tocAgreement" class="toc-agreement">
+                    <label>
+                        <input type="checkbox" id="tocAgreeCheckbox">
+                        <span>
+                            I have read and agree to the Terms of Use & Privacy Policy.
+                        </span>
+                    </label>
+                </div>
+
+                <div class="toc-actions" id="tocActions">
+                    <button type="button" class="toc-decline" onclick="declineToc()">
+                        Decline
+                    </button>
+
+                    <button type="button" id="tocAcceptButton" class="toc-accept" onclick="acceptToc()" disabled>
+                        I Agree & Continue
+                    </button>
+                </div>
+
+                <button type="button" id="tocCloseButton" class="toc-close" onclick="closeToc()" hidden>
+                    Close
+                </button>
+
+                <div id="tocDeclineConfirm" class="toc-decline-confirm" hidden>
+                    <p><strong>Are you sure you want to leave Nol’sGames?</strong></p>
+
+                    <p>
+                        You won't be able to access games without accepting the Terms.
+                    </p>
+
+                    <div class="toc-actions">
+                        <button type="button" class="toc-accept" onclick="cancelTocDecline()">
+                            Stay
+                        </button>
+
+                        <button type="button" class="toc-decline" onclick="confirmTocDecline()">
+                            Leave
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
+
     <div id="adminLoginModal">
         <div class="adminLoginBox">
             <form id="adminLoginForm" onsubmit="submitAdminLogin(); return false;" autocomplete="on">
@@ -2993,7 +3307,7 @@
             const lower = String(game).toLowerCase();
             const encoded = encodeURIComponent(game + ".html");
             const url = lower.startsWith("ng") ?
-				// for copyright and DMCA protection, we use a seperate repo for copyrighted content.
+                // for copyright and DMCA protection, we use a seperate repo for copyrighted content.
                 `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nolspecial/${encoded}` :
                 lower.startsWith("dv") ?
                 `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/devuses/${encoded}` :
@@ -3179,96 +3493,372 @@
             }
         }
         applyTickerSetting();
-        const tocPages = [`
-																								
-																										<div style="
-    font-family: 'Commissioner', sans-serif;
-    line-height: 1.7;
-    color: #fff;
-">
-																											<h2 style="font-weight:800; margin-bottom:12px;">
-Nol’sGames Terms of Use & Privacy Policy
-</h2>
-																											<p>
-																												<b>Effective Date:</b> June 6, 2026
-																									
-																											</p>
-																											<p>By accessing, visiting, downloading, using, or interacting with Nol’sGames, including the website located at https://nolsgames.xyz, any associated subdomains, downloadable files, Service, Services, content, or related resources (collectively, the “Service”), you agree to these Terms of Use and Privacy Policy. If you do not agree, do not access or use the Service.</p>
-																											<hr>
-																												<h3 style="font-weight:800;">Service & Website Description</h3>
-																												<p>Nol’sGames is a browser-based gaming platform, website, and service project primarily developed using HTML5, CSS3, JavaScript, and related web technologies. Nol’sGames may be provided through the official website located at https://nolsgames.xyz, downloadable HTML files, mirrors, authorized distribution channels, or other official platforms operated by Nol.</p>
-																												<p>The Service is intended for use on compatible devices and browsers capable of supporting the technologies used by Nol’sGames. Downloadable versions may be distributed as single .html files or other supported formats. If Nol’sGames is provided in an unexpected executable, installer, or unrecognized format, users are advised not to download or run the file.</p>
-																												<hr>
-																													<h3 style="font-weight:800;">Distribution</h3>
-																													<p>Nol’sGames is provided free of charge. No person or entity is authorized to sell, monetize, charge access fees for, or otherwise profit from distributing, mirroring, reuploading, hosting, or providing access to Nol’sGames without prior written permission from Nol.</p>
-																													<p>Users should not pay for access to Nol’sGames, the website, downloadable versions, mirrors, reuploads, the Nol’sGames terminal, or related files unless explicitly authorized by Nol.</p>
-																													<hr>
-																														<h3 style="font-weight:800;">User Responsibility & Security</h3>
-																														<p>Users download and use Nol’sGames at their own risk.</p>
-																														<p>While reasonable efforts are made to distribute safe and functional files, Nol makes no guarantees, warranties, or representations regarding the safety, reliability, compatibility, availability, or security of the Service or downloaded files, including the absence of bugs, malware, harmful code, vulnerabilities, interruptions, or defects.</p>
-																														<p>Users are solely responsible for verifying the authenticity and safety of downloaded files, maintaining appropriate antivirus and device security protections, and ensuring compliance with applicable laws and regulations.</p>
-																														<p>Users are strongly encouraged to download Nol’sGames only from official or trusted distribution sources.</p>
-																														<hr>
-																															<h3 style="font-weight:800;">Third-Party Services & External Connections</h3>
-																															<p>Some features, games, emulators, APIs, files, or externally hosted content may rely on third-party Services or servers that are not owned or controlled by Nol. Nol is not responsible for downtime, interruptions, removed content, unavailable Services, external modifications, or damages caused by third-party Services or providers.</p>
-																															<p>Availability of external content or Services is not guaranteed.</p>
-																															<hr>
-																																<h3 style="font-weight:800;">Save Data</h3>
-																																<p>Nol’sGames may generate save files, including but not limited to .ngs (Nol’sGames Save), .srm, and .state files. These files are intended solely for storing gameplay data and user progress.</p>
-																																<p>Uploading save files may overwrite existing save data. Users are solely responsible for backing up important data before importing or modifying files.</p>
-																																<p>Nol is not responsible for corrupted save data, incompatible save formats, lost progress, browser storage clearing, device failures, Service conflicts, or data loss caused by modifications, deletions, external interference, or user actions.</p>
-																																<p>Modifying, deleting, blocking, uninstalling, or altering Nol’sGames, connected files, browser storage, emulator files, or external connections may permanently and irreversibly delete stored game data. Nol cannot recover lost local data.</p>
-																																<hr>
-																																	<h3 style="font-weight:800;">Open-Source Software & Emulator Functionality</h3>
-																																	<p>Nol’sGames may incorporate, interface with, or support third-party open-source Software and emulator technologies. All applicable copyrights, licenses, and intellectual property rights remain the property of their respective owners.</p>
-																																	<p>Users are responsible for complying with all applicable third-party Software licenses associated with emulators or open-source Software used within Nol’sGames.</p>
-																																	<p>Nol’sGames does not distribute or claim ownership of copyrighted commercial ROMs, BIOS files, proprietary firmware, or third-party game assets unless explicitly authorized by the respective rights holders.</p>
-																																	<p>Users are solely responsible for ensuring they possess the legal rights to any ROMs, BIOS files, or other content used with emulator-related functionality.</p>
-																																	<p>Certain games, console names, trademarks, logos, and related content referenced or compatible with Nol’sGames may be owned by their respective copyright and trademark owners, including Nintendo, Sony, Sega, Microsoft, and others. Nol’sGames does not claim ownership over third-party copyrighted materials. All trademarks, logos, and game titles remain the property of their respective owners.</p>
-																																	<p>Nol’sGames is not affiliated with, endorsed by, or sponsored by Nintendo or any other game publisher or rights holder unless explicitly stated.</p>
-																																	<hr>
-																																		<h3 style="font-weight:800;">Intellectual Property</h3>
-																																		<p>Unless otherwise stated, all original code, branding, graphics, text, interface elements, designs, and assets included within Nol’sGames are the intellectual property of Nol and are protected under applicable copyright and intellectual property laws.</p>
-																																		<p>Users may modify the Service for personal, non-commercial use only.</p>
-																																		<p>Users may not redistribute modified versions under the “Nol’sGames” name, sell or monetize the Service, reupload the Service without permission, claim ownership of Nol’sGames content, or redistribute assets, branding, code, or materials without explicit written permission from Nol.</p>
-																																		<hr>
-																																			<h3 style="font-weight:800;">Disclaimer of Warranties</h3>
-																																			<p>
-																																				<b>THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE,” WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, SECURITY, AVAILABILITY, OR ERROR-FREE OPERATION.</b>
-																																			</p>
-																																			<p>NOL DOES NOT WARRANT THAT THE SERVICE WILL FUNCTION WITHOUT INTERRUPTION, THAT DEFECTS WILL BE CORRECTED, OR THAT THE SERVICE OR FILES WILL BE FREE OF HARMFUL COMPONENTS.</p>
-																																			<hr>
-																																				<h3 style="font-weight:800;">Limitation of Liability</h3>
-																																				<p>TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, NOL SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA, LOSS OF PROFITS, DEVICE DAMAGE, SYSTEM FAILURE, SECURITY BREACHES, LEGAL CLAIMS, OR OTHER DAMAGES ARISING FROM THE USE, MISUSE, MODIFICATION, OR INABILITY TO USE NOL’SGAMES.</p>
-																																				<p>USE OF THE SERVICE IS ENTIRELY AT THE USER’S OWN RISK.</p>
-																																				<hr>
-																																					<h3 style="font-weight:800;">Third-Party Websites and Services</h3>
-																																					<p>Certain websites, games, Services, or content that may be referenced, linked, launched, or accessible through user navigation are independently operated by third parties and are not part of Nol’sGames. These external Services are outside of Nol’s control and responsibility, and may utilize technologies or programming languages including, but not limited to, HTML, CSS, JavaScript, Node.js, Python, C, C++, or others. Nol does not own, operate, maintain, review, monitor, endorse, or guarantee the safety, legality, availability, security, or functionality of any independent third-party websites or Services.</p>
-																																					<hr>
-																																						<h3 style="font-weight:800;">Privacy Policy</h3>
-																																						<p>This Privacy Policy applies to the Nol'sGames website and downloadable software.</p>
-																																						<p>Nol’sGames is designed to minimize data collection. Nol does not intentionally collect personally identifiable information such as names, email addresses, precise geographic location data, or personal account information.</p>
-																																						<p>Game-related data, settings, and save information are generally stored locally on the user’s device using browser storage or local files.</p>
-																																						<p>However, third-party Services, hosting providers, APIs, browsers, analytics tools, emulator Services, or externally connected content may independently collect technical or usage information, including IP addresses or device-related data, according to their own privacy policies. Nol is not responsible for the privacy practices, policies, or data collection activities of third parties.</p>
-																																						<p>Nol’sGames is not intended to knowingly collect personal information from children under the age of 13 in accordance with the United States Children’s Online Privacy Protection Act (COPPA). If any parent or guardian believes that personal information from a child under 13 has been unintentionally collected through third-party Services associated with Nol’sGames, they should contact the applicable third-party provider directly.</p>
-																																						<hr>
-																																							<h3 style="font-weight:800;">Changes to These Terms</h3>
-																																							<p>These Terms of Use and Privacy Policy may be modified, updated, or replaced at any time without prior notice. Continued use of Nol’sGames after changes become effective constitutes acceptance of the updated Terms.</p>
-																																						</div>
-																																						<button onclick="acceptToc()">Agree</button>`];
-        let tocIndex = 0;
+        const TOU_VERSION = '2.0';
+        const TOU_EFFECTIVE_DATE = 'December 9, 2026';
+        const TOU_ACCEPTANCE_KEY = 'ngTermsAcceptance';
 
-        function openToc() {
-            document.getElementById('tocModal').style.display = 'block';
-            tocIndex = 0;
-            tocContent.innerHTML = tocPages[0];
+        function hasAcceptedCurrentTerms() {
+            try {
+                const acceptance = JSON.parse(
+                    localStorage.getItem(TOU_ACCEPTANCE_KEY) || 'null'
+                );
+
+                return acceptance?.version === TOU_VERSION;
+            } catch {
+                return false;
+            }
+        }
+
+        function updateTocAcceptButton() {
+            const checkbox = document.getElementById('tocAgreeCheckbox');
+            const button = document.getElementById('tocAcceptButton');
+
+            button.disabled = !checkbox.checked;
+        }
+
+        const tocPages = [`
+    <h2>NOL’SGAMES TERMS OF USE & PRIVACY POLICY</h2>
+
+    <p><strong>EFFECTIVE DATE:</strong> DECEMBER 9, 2026</p>
+
+    <p>Welcome to Nol’sGames. These Terms of Use and Privacy Policy ("Terms" or "Policy") explain the rules for using Nol’sGames, how the website operates, and how information is handled when you visit or use our services.</p>
+
+    <p>These Terms apply to the Nol’sGames website at <a href="https://nolsgames.xyz" target="_blank" rel="noopener">https://nolsgames.xyz</a>, including its games, features, content, downloads, and related services.</p>
+
+    <p>By selecting "I Agree & Continue," you confirm that you have read and agree to these Terms. If you do not agree, you must not use the games or other features that require acceptance.</p>
+
+    <hr>
+    <h3>1. ABOUT NOL’SGAMES</h3>
+
+    <p>Nol’sGames is a browser-based gaming website that provides access to games, entertainment, and additional features. The website includes game collections, favorites, personalized settings, custom tabs, theme packs, locally stored preferences, game saves, and other features that may be introduced over time.</p>
+
+    <p>Nol’sGames is continually being developed. Features, games, content, and services can be changed, removed, added, or discontinued without prior notice.</p>
+
+    <hr>
+    <h3>2. AGE RECOMMENDATION</h3>
+
+    <p>Nol’sGames is <strong>recommended for users aged 10 and older.</strong> This is a recommendation, not an age restriction. We do not currently require age verification or block access based on a visitor’s age.</p>
+
+    <p>Parents and legal guardians are responsible for deciding whether Nol’sGames is appropriate for younger users. We encourage them to supervise younger visitors and review the content being accessed.</p>
+
+    <p>The age recommendation applies to Nol’sGames as a website. Individual games and external services can contain different content, features, advertisements, or material that may not be suitable for every age group. We cannot guarantee that every game available through Nol’sGames is appropriate for all visitors.</p>
+
+    <hr>
+    <h3>3. ACCEPTABLE USE</h3>
+
+    <p>You are expected to use Nol’sGames responsibly and lawfully. You must not interfere with the website, its infrastructure, its security, or another visitor’s ability to use the service.</p>
+
+    <p>Unauthorized access to administrative systems, authentication services, backend functionality, or restricted features is prohibited. You must not exploit vulnerabilities, bypass security measures, distribute malicious code, overload the website, or use automated methods to abuse or excessively access its services.</p>
+
+    <p>You must not impersonate Nol’sGames, its owner, developers, or representatives, or use the website for unlawful purposes.</p>
+
+    <p>We reserve the right to restrict access, disable features, or take other appropriate action when misuse, unauthorized activity, or security concerns arise.</p>
+
+    <hr>
+    <h3>4. GAMES & THIRD-PARTY CONTENT</h3>
+
+    <p>Nol’sGames provides access to games and other content that may be created, maintained, hosted, or operated by independent third parties. <strong>Not every game, script, image, sound, or other resource available through Nol’sGames is owned or developed by us.</strong></p>
+
+    <p>Individual games can connect to external servers, load files from other websites, communicate with APIs, or use their own storage, advertising, and networking systems. These activities can take place independently of the main Nol’sGames website.</p>
+
+    <p>Third-party games and services are operated under their own rules and privacy practices. We do not control how independently operated services collect information, handle data, maintain security, or provide their content.</p>
+
+    <p>You are responsible for reviewing any applicable third-party terms and privacy policies before using those services. Nol’sGames is not responsible for the operation, availability, content, or privacy practices of independent third-party services, except where applicable law requires otherwise.</p>
+
+    <hr>
+    <h3>5. THIRD-PARTY SERVICES & HOSTING</h3>
+
+    <p>Nol’sGames relies on external providers to make the website available and deliver its features.</p>
+
+    <p>The website is hosted through <strong>GitHub Pages</strong>, while <strong>jsDelivr</strong> delivers website resources, game lists, game files, and other content from external repositories. <strong>Koyeb</strong> hosts backend functionality used for administrative authentication and certain validation features. <strong>Google Fonts</strong> provides fonts displayed on the website.</p>
+
+    <p>Individual games and future features can also rely on additional external providers.</p>
+
+    <p>When your browser connects to these services, the providers can process technical information needed to deliver their services. This can include your IP address, browser and device information, requested files and URLs, timestamps, and other request-related information.</p>
+
+    <p>Each provider operates independently and follows its own terms, privacy policy, and data-retention practices. <strong>Nol’sGames does not control the internal logging, storage, or retention practices of these providers.</strong></p>
+
+    <hr>
+    <h3>6. LOCAL STORAGE & GAME DATA</h3>
+
+    <p>Nol’sGames uses your browser’s local storage to save certain information and preferences. This allows features to work without requiring you to create a general Nol’sGames account.</p>
+
+    <p>Depending on how you use the website, locally stored information can include your favorite games, website settings, custom tabs, theme information, unlockable feature information, tokens, and other application data.</p>
+
+    <p>This information is stored in your browser rather than in a personal Nol’sGames account. It can be lost if you clear your browser data, change browsers, use another device, or otherwise remove the website’s locally stored information.</p>
+
+    <p><strong>We do not guarantee that locally stored data will always be available or recoverable.</strong> You are responsible for maintaining your own backups of information you want to keep.</p>
+
+    <h3>6.1 NGS EXPORTS & IMPORTS</h3>
+
+    <p>Nol’sGames provides <strong>.ngs</strong> export and import functionality for supported locally stored website data.</p>
+
+    <p>An exported .ngs file can contain more than game saves. Depending on your usage, it can include favorites, preferences, settings, theme information, tokens, and other locally stored application data.</p>
+
+    <p>Keep exported files secure. Anyone who obtains a file may be able to access information contained within it.</p>
+
+    <p>Importing an .ngs file can replace existing locally stored website data. Importing an untrusted or incompatible file can result in lost, overwritten, or corrupted information. Only import files from sources you trust.</p>
+
+    <p>You are responsible for the files you export, import, store, and share.</p>
+
+    <hr>
+    <h3>7. BACKEND & ADMINISTRATIVE SERVICES</h3>
+
+    <p>Nol’sGames uses backend services for certain restricted functionality, including administrative authentication and feature validation. These services are separate from the ordinary browser-based gaming experience.</p>
+
+    <p>When relevant administrative features are used, authentication credentials, tokens, and validation information can be transmitted to the backend to process the requested action.</p>
+
+    <p>Administrative functionality is not intended for unauthorized use. You must not attempt to access, manipulate, or interfere with these systems without permission.</p>
+
+    <p><strong>Nol’sGames does not provide a general user registration system, personal user profiles, or cloud-file storage for ordinary gameplay.</strong> Game preferences and other supported application data are generally handled through your browser’s local storage.</p>
+
+    <hr>
+    <h3>8. PRIVACY POLICY</h3>
+
+    <p>This section explains what information is handled when you visit Nol’sGames and how that information is used.</p>
+
+    <h3>8.1 INFORMATION YOU PROVIDE</h3>
+
+    <p>You do not need to register an account, provide your name, or submit an email address to play games on Nol’sGames.</p>
+
+    <p>If you contact us voluntarily, we receive the information you include in your message. We use that information to understand and respond to your inquiry.</p>
+
+    <p>Please avoid sending sensitive personal information unless it is necessary for your request.</p>
+
+    <h3>8.2 INFORMATION STORED IN YOUR BROWSER</h3>
+
+    <p>As explained in Section 6, Nol’sGames stores certain information directly in your browser. This includes preferences, favorites, settings, custom tabs, and other application data needed for website features.</p>
+
+    <p>This local storage is not the same as a remotely hosted user account. The information generally remains on your device unless it is changed, cleared, or removed by your browser.</p>
+
+    <h3>8.3 TECHNICAL INFORMATION</h3>
+
+    <p>When you visit Nol’sGames, the services responsible for hosting and delivering the website can automatically process technical information associated with your connection.</p>
+
+    <p>This information can include your IP address, browser and device details, requested URLs and resources, referring domains, request dates and times, and other technical data used to deliver content, maintain security, and troubleshoot problems.</p>
+
+    <p>GitHub Pages and jsDelivr, for example, process requests as part of delivering website files and operating their infrastructure.</p>
+
+    <p><strong>This processing is handled by the relevant providers and is subject to their own privacy policies.</strong> We do not control every piece of technical information these providers collect or how long they retain it.</p>
+
+    <h3>8.4 THIRD-PARTY GAMES & APIS</h3>
+
+    <p>Individual games can communicate with external websites, APIs, and servers. Those services can receive and process information directly from your browser or the game you are using.</p>
+
+    <p>This activity is separate from the ordinary operation of the Nol’sGames website and may be governed by the third party’s own privacy policy.</p>
+
+    <p>We cannot guarantee how every independent game developer or external service handles information. If you use a game that connects to an external service, you should review the relevant provider’s privacy practices.</p>
+
+    <h3>8.5 COOKIES & BROWSER TECHNOLOGIES</h3>
+
+    <p>Nol’sGames uses browser storage for website functionality, including saving preferences and other application data.</p>
+
+    <p>External providers and individual games can also use cookies or similar technologies independently. Their use is governed by the relevant provider’s policies and your browser settings.</p>
+
+    <h3>8.6 HOW INFORMATION IS USED</h3>
+
+    <p>Information handled in connection with Nol’sGames is used to deliver website content and game files, maintain website functionality, save local preferences, support authentication and validation features, maintain security, prevent abuse, troubleshoot technical problems, and respond to communications.</p>
+
+    <p><strong>Nol’sGames does not operate a general user registration or user-profile system for ordinary gameplay.</strong></p>
+
+    <h3>8.7 DATA RETENTION</h3>
+
+    <p>Information stored locally remains in your browser until it is changed, cleared, or removed by your browser or device.</p>
+
+    <p>Information handled by external providers is retained according to their own policies, operational requirements, and applicable legal obligations. We do not control the retention periods of independent hosting providers or third-party game operators.</p>
+
+    <h3>8.8 DATA SECURITY</h3>
+
+    <p>We take reasonable steps to maintain the security and functionality of Nol’sGames and its related services. However, no website, browser storage system, internet connection, or external service can be guaranteed to be completely secure.</p>
+
+    <p>You are responsible for protecting your device, browser, exported files, and any credentials used with administrative or restricted functionality.</p>
+
+    <h3>8.9 PRIVACY REQUESTS</h3>
+
+    <p>If you have a question or concern about information handled directly by Nol’sGames, you can contact us using the details in Section 16.</p>
+
+    <p>If your request concerns information held by GitHub, jsDelivr, Koyeb, an individual game developer, or another independent provider, you may need to contact that provider directly.</p>
+
+    <hr>
+    <h3>9. DOWNLOADS & EXTERNAL FILES</h3>
+
+    <p>Nol’sGames can provide downloads, game files, resources, and links to files hosted elsewhere.</p>
+
+    <p>Downloading or opening these files is your decision. We do not guarantee that every file will remain available, work with your device, be free of errors, or be free of malicious content.</p>
+
+    <p>You are responsible for checking files before opening them and taking appropriate precautions when downloading content from the internet.</p>
+
+    <hr>
+    <h3>10. INTELLECTUAL PROPERTY & COPYRIGHT</h3>
+
+    <p>Nol’sGames contains original website design, branding, graphics, code, text, and other materials. Unless otherwise stated, original materials created for Nol’sGames belong to their respective copyright owners.</p>
+
+    <p>You may not copy, redistribute, modify, or commercially exploit these materials without permission, except where permitted by applicable law or an applicable license.</p>
+
+    <p>The Nol’sGames name, branding, and original logos must not be used in a way that falsely suggests affiliation, endorsement, or authorization.</p>
+
+    <h3>10.1 THIRD-PARTY MATERIALS</h3>
+
+    <p>Games, libraries, scripts, images, audio, and other third-party materials remain the property of their respective owners. Their inclusion on Nol’sGames does not transfer ownership to us.</p>
+
+    <p>Some third-party materials are distributed under open-source licenses or other permissions that allow specific forms of use, modification, and redistribution. Those licenses and permissions continue to apply to the materials they cover and take precedence over conflicting restrictions in these Terms.</p>
+
+    <p>Nol’sGames does not claim ownership of third-party materials simply because they are accessible through the website.</p>
+
+    <h3>10.2 COPYRIGHT CONCERNS</h3>
+
+    <p>If you believe that content available through Nol’sGames infringes your copyright or other rights, contact us with enough information to identify the material and explain your concern.</p>
+
+    <p>We review legitimate reports and may remove or disable access to the relevant material when appropriate.</p>
+
+    <hr>
+    <h3>11. WEBSITE AVAILABILITY & CHANGES</h3>
+
+    <p>Nol’sGames is provided on an as-available basis. We do not guarantee that the website will remain online without interruption, that every game will continue to work, or that every feature will remain available.</p>
+
+    <p>The website is actively maintained and can change over time. We may add or remove games, update the design, change functionality, introduce new features, discontinue existing features, change hosting providers, or temporarily suspend access for maintenance or security reasons.</p>
+
+    <p>Interruptions can also occur because of external providers, network problems, or circumstances outside our reasonable control. We are not responsible for disruptions caused by services we do not operate.</p>
+
+    <hr>
+    <h3>12. DISCLAIMER OF WARRANTIES</h3>
+
+    <p><strong>NOL’SGAMES IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND</strong>, to the maximum extent permitted by applicable law.</p>
+
+    <p>We do not guarantee that the website will always be accessible, that games and features will work without errors, that information will always be accurate or up to date, or that external services will remain available.</p>
+
+    <p>We also cannot guarantee that website files, downloads, or third-party content will always be free of errors or harmful components. Locally stored data can be lost, and external services can stop working without notice.</p>
+
+    <p>You use Nol’sGames and its content at your own discretion and risk. Nothing in this section removes any warranty or right that cannot legally be excluded.</p>
+
+    <hr>
+    <h3>13. LIMITATION OF LIABILITY</h3>
+
+    <p>To the maximum extent permitted by applicable law, Nol’sGames and its operators, contributors, and affiliates are not liable for indirect, incidental, special, consequential, exemplary, or punitive damages arising from your use of, or inability to use, the website.</p>
+
+    <p>This includes losses involving data, access, profits, devices, interruptions, and problems caused by third-party games or services.</p>
+
+    <p>To the maximum extent permitted by applicable law, the total liability of Nol’sGames for claims arising from the website or these Terms is limited to the amount, if any, that you paid directly to Nol’sGames for the relevant service during the twelve months before the event giving rise to the claim. If you paid nothing directly to Nol’sGames, this amount is zero, to the extent permitted by law.</p>
+
+    <p>Nothing in this section limits liability where applicable law does not allow it to be limited.</p>
+
+    <hr>
+    <h3>14. INDEMNIFICATION</h3>
+
+    <p>To the extent permitted by applicable law, you are responsible for claims, losses, liabilities, and reasonable expenses resulting from your unlawful use of Nol’sGames, your violation of these Terms, or your infringement of another person’s rights.</p>
+
+    <p>You are not required under this section to indemnify Nol’sGames for matters caused by Nol’sGames’ own unlawful conduct.</p>
+
+    <hr>
+    <h3>15. CHANGES TO THESE TERMS</h3>
+
+    <p>These Terms can be updated as Nol’sGames changes, new features are introduced, or legal requirements change.</p>
+
+    <p>Whenever we publish a revision, we update the Effective Date at the beginning of this document. For significant changes, we may also display a notice or request that visitors accept the updated Terms before continuing to use the website.</p>
+
+    <p>Continuing to use Nol’sGames after revised Terms take effect means you accept the updated Terms, to the extent permitted by applicable law.</p>
+
+    <p>You are responsible for reviewing this page periodically to stay informed about the rules and privacy practices that apply to your use of Nol’sGames.</p>
+
+    <hr>
+    <h3>16. CONTACT</h3>
+
+    <p>For questions, privacy concerns, copyright reports, or other inquiries regarding Nol’sGames, contact us:</p>
+
+    <p><strong>EMAIL:</strong> <a href="mailto:nol@nolsgames.xyz">nol@nolsgames.xyz</a></p>
+
+    <p><strong>WEBSITE:</strong> <a href="https://nolsgames.xyz" target="_blank" rel="noopener">https://nolsgames.xyz</a></p>
+
+    <p>Please include enough information for us to understand your request and respond appropriately.</p>
+
+    <hr>
+    <h3>17. SEVERABILITY</h3>
+
+    <p>If any part of these Terms is found to be invalid or unenforceable, that part will be limited or removed only as much as necessary. All remaining provisions will continue to apply to the extent permitted by applicable law.</p>
+
+    <hr>
+    <h3>18. ENTIRE AGREEMENT</h3>
+
+    <p>These Terms constitute the agreement governing your use of Nol’sGames and replace all previous versions of the Nol’sGames Terms of Use and Privacy Policy concerning the same subject matter.</p>
+
+    <p>Additional terms presented for a particular feature or service may also apply when you use that feature or service.</p>
+
+    <hr>
+    <h3>THANK YOU FOR USING NOL’SGAMES.</h3>
+
+    <p>By selecting "I Agree & Continue," you acknowledge that you have read and agree to the current version of these Terms of Use & Privacy Policy.</p>
+`];
+
+        let tocIndex = 0;
+        let pendingGameAction = null;
+
+        function openToc(readOnly = false) {
+            const modal = document.getElementById('tocModal');
+
+            document.getElementById('tocContent').innerHTML = tocPages[0];
+
+            document.getElementById('tocAgreement').hidden = readOnly;
+            document.getElementById('tocActions').hidden = readOnly;
+            document.getElementById('tocCloseButton').hidden = !readOnly;
+
+            document.getElementById('tocDeclineConfirm').hidden = true;
+            const checkbox = document.getElementById('tocAgreeCheckbox');
+
+            checkbox.checked = false;
+            checkbox.onchange = updateTocAcceptButton;
+
+            updateTocAcceptButton();
+
+            modal.style.display = 'block';
+        }
+
+        function closeToc() {
+            document.getElementById('tocModal').style.display = 'none';
         }
 
         function acceptToc() {
-            localStorage.setItem('toc', '1');
-            tocModal.style.display = 'none';
+            const checkbox = document.getElementById('tocAgreeCheckbox');
+
+            if (!checkbox.checked) {
+                alertNotice("warning", "Please agree to the Terms before continuing.");
+                return;
+            }
+
+            localStorage.setItem(
+                TOU_ACCEPTANCE_KEY,
+                JSON.stringify({
+                    version: TOU_VERSION,
+                    acceptedAt: new Date().toISOString()
+                })
+            );
+
+            document.getElementById('tocModal').style.display = 'none';
+
+            const action = pendingGameAction;
+            pendingGameAction = null;
+
+            if (typeof action === 'function') {
+                action();
+            }
         }
-        if (!localStorage.getItem('toc')) setTimeout(openToc, 500);
+
+        function declineToc() {
+            document.getElementById('tocDeclineConfirm').hidden = false;
+        }
+
+        function cancelTocDecline() {
+            document.getElementById('tocDeclineConfirm').hidden = true;
+        }
+
+        function confirmTocDecline() {
+            window.close();
+
+            setTimeout(() => {
+                if (!window.closed) {
+                    window.location.replace('about:blank');
+                }
+            }, 150);
+        }
         let files = [];
         let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
         favorites = favorites.filter(f => !f.toLowerCase().startsWith('dv'));
@@ -3476,28 +4066,52 @@ Nol’sGames Terms of Use & Privacy Policy
                 };
             }
             btn.onclick = () => {
-                const encoded = encodeURIComponent(f + '.html');
-                const url = isNG ? `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/specialgames/${encoded}?t=${Date.now()}` : isDV ? `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/devuses/${encoded}?t=${Date.now()}` : `https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`;
-                fetch(url).then(r => {
-                    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                    return r.text();
-                }).then(t => {
-                    const w = window.open('about:blank', '_blank');
-                    if (!w) {
-                        alertNotice("warning", "Game could not open. Please allow popups for this website.");
-                        return;
-                    }
-                    w.document.open();
-                    w.document.write(t);
-                    w.document.close();
-                }).catch(err => {
-                    console.error(err);
-                    if (!navigator.onLine) {
-                        alertNotice("warning", "Game could not be loaded. Please check your internet connection.");
-                    } else {
-                        alertNotice("alert", "Game could not be loaded. Please try again.");
-                    }
-                });
+
+                const openSelectedGame = () => {
+                    const encoded = encodeURIComponent(f + '.html');
+
+                    const url = isNG ?
+                        `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/specialgames/${encoded}?t=${Date.now()}` :
+                        isDV ?
+                        `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/devuses/${encoded}?t=${Date.now()}` :
+                        `https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encoded}?t=${Date.now()}`;
+
+                    fetch(url).then(r => {
+                        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                        return r.text();
+                    }).then(t => {
+                        const w = window.open('about:blank', '_blank');
+
+                        if (!w) {
+                            alertNotice(
+                                "warning",
+                                "Game could not open. Please allow popups for this website."
+                            );
+                            return;
+                        }
+
+                        w.document.open();
+                        w.document.write(t);
+                        w.document.close();
+
+                    }).catch(err => {
+                        console.error(err);
+
+                        if (!navigator.onLine) {
+                            alertNotice("warning", "Game could not be loaded. Please check your internet connection.");
+                        } else {
+                            alertNotice("alert", "Game could not be loaded. Please try again.");
+                        }
+                    });
+                };
+
+                if (!hasAcceptedCurrentTerms()) {
+                    pendingGameAction = openSelectedGame;
+                    openToc();
+                    return;
+                }
+
+                openSelectedGame();
             };
             btn.append(text, star);
             return btn;
@@ -3646,7 +4260,7 @@ Nol’sGames Terms of Use & Privacy Policy
                     if (!data.partyunlocked || !data.token) {
                         const unlocked = getUnlockedThemepacks().filter(pack => pack !== 'party');
                         localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked));
-    
+
                         if (localStorage.getItem(ACTIVE_THEME_KEY) === 'party') {
                             localStorage.setItem(ACTIVE_THEME_KEY, 'original');
                             applyThemepack();
