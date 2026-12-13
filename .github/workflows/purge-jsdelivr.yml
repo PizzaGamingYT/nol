@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Purge jsDelivr files
         run: |
-          curl -f -X POST https://jsdelivr.net \
+          curl -f -X POST https://purge.jsdelivr.net/ \
             -H "Content-Type: application/json" \
             -d '{
               "path": [
