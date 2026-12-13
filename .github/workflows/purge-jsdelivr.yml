@@ -1,0 +1,21 @@
+name: Purge jsDelivr Cache
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge jsDelivr files
+        run: |
+          curl -f -X POST https://jsdelivr.net \
+            -H "Content-Type: application/json" \
+            -d '{
+              "path": [
+                "/gh/PizzaGamingYT/nol/index.html",
+                "/gh/PizzaGamingYT/nol/list.js"
+              ]
+            }'
