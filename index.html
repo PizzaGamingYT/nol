@@ -238,6 +238,53 @@
             margin: 10px 0;
         }
 
+        .copyright-footer {
+            text-align: center;
+            padding: 30px 15px 40px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #888;
+            border-top: 1px solid #222;
+        }
+
+        .copyright-footer a {
+            color: #ff4d00;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .copyright-footer a:hover {
+            text-decoration: underline;
+        }
+
+        body.theme-dark .copyright-footer {
+            border-top-color: #292929;
+        }
+
+        body.theme-dark .copyright-footer a {
+            color: #fff;
+        }
+
+        body.theme-light .copyright-footer {
+            color: #666;
+            border-top-color: #ddd;
+        }
+
+        body.theme-light .copyright-footer a {
+            color: #171717;
+        }
+
+        body.theme-party .copyright-footer {
+            color: #b8a3d1;
+            border-top-color: #3d1c59;
+        }
+
+        body.theme-party .copyright-footer a {
+            color: #e0aaff;
+        }
+
+
         .game-btn {
             width: 100%;
             max-width: 100%;
@@ -3938,6 +3985,19 @@
 
         const runningFromFile = location.protocol === "file:";
 
+        function createCopyrightFooter() {
+            const footer = document.createElement("footer");
+            footer.className = "copyright-footer";
+            footer.innerHTML = `
+        ©2025‒2026 Nol’sGames Universal Softwares. Digital content falls under applicable copyright laws. Please review our 
+        <a href="#" onclick="openToc(hasAcceptedCurrentTerms()); return false;" style="cursor: pointer;">Terms of Use</a> 
+        and 
+        <a href="#" onclick="openToc(hasAcceptedCurrentTerms()); return false;" style="cursor: pointer;">Privacy Policy</a>.
+    `;
+            return footer;
+        }
+
+
         function build(filter = '') {
             let gameCount = 0;
             document.body.classList.add('withSidebar');
@@ -4108,6 +4168,8 @@
         `;
                 main.appendChild(noResults);
             }
+
+            main.appendChild(createCopyrightFooter());
 
             search.focus();
             search.setSelectionRange(search.value.length, search.value.length);
@@ -4802,12 +4864,13 @@
 																																										<div class="download-info">
 																																											<div>
                         By downloading, you agree to the 
-																																												<a class="toc-link"; href="#"; onclick="openToc()"; return false;>Terms & Conditions & Privacy Policy</a>
+																																												<a class="toc-link"; href="#"; onclick="openToc(hasAcceptedCurrentTerms())"; return false;>Terms & Conditions & Privacy Policy</a>
 																																											</div>
 																																										</div>
 																																									</div>
 																																								</div>
     `;
+                main.appendChild(createCopyrightFooter());
                 return;
             }
             if (tab === 'settings') {
@@ -4891,7 +4954,7 @@ ${isThemepackUnlocked('party') ? `<div class="themepack-card">
 </div>
 <div class="settings-section">
     <h3>Legal</h3>
-																																											<button class="standard" onclick="openToc()">
+																																											<button class="standard" onclick="openToc(hasAcceptedCurrentTerms())">
                     Terms & Conditions & Privacy Policy
                 </button>
 																																										</div>
@@ -4932,6 +4995,7 @@ ${isAdmin ? `
 																																												</div>
 																																											</div>
     `;
+                main.appendChild(createCopyrightFooter());
             }
             setTimeout(() => {
                 const settings = JSON.parse(localStorage.getItem('ngSettings') || '{}');
