@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nol'sGames</title>
-    <link rel="icon" href="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico?v=2">
+    <link rel="icon" id="dynamicfavicon" href="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=Shrikhand&display=swap" rel="stylesheet">
@@ -4232,24 +4232,40 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                uploadedFavicon = e.target.result;
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 64;
+                    canvas.height = 64;
+                    canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
+                    uploadedFavicon = canvas.toDataURL('image/png');
+                    alertNotice('success', 'Favicon ready! Click Save to apply.');
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
         function savePreset() {
             const rawLink = panicLink.value.trim();
-            const fixedLink = rawLink ? (rawLink.startsWith('http://') || rawLink.startsWith('https://')) ? rawLink : 'https://' + rawLink : '';
+            const fixedLink = rawLink ?
+                (rawLink.startsWith('http://') || rawLink.startsWith('https://') ? rawLink : 'https://' + rawLink) :
+                '';
             const data = {
                 name: tabName.value,
                 icon: uploadedFavicon,
                 key: panicKey.value,
                 link: fixedLink
             };
-            localStorage.setItem('preset', JSON.stringify(data));
+            try {
+                localStorage.setItem('preset', JSON.stringify(data));
+            } catch (err) {
+                alertNotice('alert', 'Image is too large to save. Try a smaller file.');
+                return;
+            }
             applyPreset();
             presetModal.style.display = 'none';
-            location.reload();
+            alertNotice('success', 'Tab settings saved!');
         }
 
         function applyPreset() {
@@ -4257,21 +4273,26 @@
             const panicKeyValue = p.key || '\\';
             const panicLinkValue = p.link || 'https://google.com';
             document.title = p.name || "Nol'sGames";
-            let favicon = document.getElementById('dynamicFavicon');
+
+            document.querySelectorAll("link[rel*='icon']").forEach((el, i) => {
+                if (i > 0) el.remove();
+            });
+            let favicon = document.querySelector("link[rel*='icon']");
             if (!favicon) {
                 favicon = document.createElement('link');
                 favicon.rel = 'icon';
-                favicon.id = 'dynamicFavicon';
                 document.head.appendChild(favicon);
             }
-            favicon.href = p.icon || 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico?v=2';
-            document.onkeydown = null;
+            favicon.type = 'image/png';
+            favicon.href = p.icon || 'https://jsdelivr.net';
+
             document.onkeydown = (e) => {
                 if (typeof e.key === "string" && e.key.toLowerCase() === panicKeyValue.toLowerCase()) {
                     window.location.href = panicLinkValue;
                 }
             };
         }
+
 
         function resetPresets() {
             alertConfirm("Reset all preset settings?", () => {
