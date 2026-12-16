@@ -18,6 +18,8 @@
     <meta name="keywords" content="games, browser games, html5 games, nolsgames, nols games, online games">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://nolsgames.xyz">
+
+
     <style>
         body {
             margin: 0;
@@ -1052,6 +1054,27 @@
         .ngNoticeClose:hover {
             color: #fff;
         }
+
+        .game-btn.top-game,
+        body.theme-dark .game-btn.top-game,
+        body.theme-light .game-btn.top-game,
+        body.theme-party .game-btn.top-game {
+            border: 2px solid gold !important;
+        }
+
+        .game-btn.top-game:hover,
+        body.theme-dark .game-btn.top-game:hover {
+            background: #333 !important;
+        }
+
+        body.theme-light .game-btn.top-game:hover {
+            background: #e4e4e4 !important;
+        }
+
+        body.theme-party .game-btn.top-game:hover {
+            background: #7b2cbf !important;
+        }
+
 
         #adminIndicator {
             display: none;
@@ -3863,13 +3886,40 @@
         let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
         favorites = favorites.filter(f => !f.toLowerCase().startsWith('dv'));
         localStorage.setItem('favorites', JSON.stringify(favorites));
+        let topGames = new Set();
+
         async function loadGameList() {
             try {
                 const res = await fetch('https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/list.js?t=' + Date.now());
                 const js = await res.text();
                 eval(js);
-                files = window.files || [];
+
+                const rawFiles = window.files || [];
+                const parsedFiles = [];
+                topGames = new Set();
+                const TOP_KEY = "✧";
+
+                for (let i = 0; i < rawFiles.length; i++) {
+                    const item = String(rawFiles[i]);
+
+
+                    let cleanName = item;
+                    let isTop = false;
+
+                    if (cleanName.toLowerCase().startsWith(TOP_KEY)) {
+                        cleanName = cleanName.slice(TOP_KEY.length);
+                        isTop = true;
+                    }
+
+                    parsedFiles.push(cleanName);
+                    if (isTop) {
+                        topGames.add(cleanName);
+                    }
+                }
+
+                files = parsedFiles;
                 build();
+
                 const loadingScreen = document.getElementById("loadingScreen");
                 if (loadingScreen) {
                     loadingScreen.classList.add("hidden");
@@ -3880,13 +3930,12 @@
             } catch (err) {
                 alertNotice("alert", "Could not load games. Please check your internet connection.");
                 document.getElementById('main').innerHTML = `
-      
-																																				
-																																						<h2>Failed to load games.</h2>
-																																						<p>Please try again later.</p>
-    `;
+            <h2>Failed to load games.</h2>
+            <p>Please try again later.</p>
+        `;
             }
         }
+
         const runningFromFile = location.protocol === "file:";
 
         function build(filter = '') {
@@ -3895,6 +3944,61 @@
             const main = document.getElementById('main');
             const sidebar = document.getElementById('sidebar');
             sidebar.innerHTML = '';
+
+            main.innerHTML = `
+        <div id="searchWrap">
+            <div class="searchBox">
+                <input id="search" placeholder="Search games..." value="${filter}">
+                <button id="clearSearch" title="Clear search">×</button>
+            </div>
+        </div>
+    `;
+
+            const search = document.getElementById("search");
+            search.addEventListener("input", (e) => {
+                build(e.target.value.toLowerCase());
+            });
+
+            const clearSearch = document.getElementById("clearSearch");
+
+            function updateClearButton() {
+                clearSearch.style.display = search.value ? "block" : "none";
+            }
+            updateClearButton();
+            clearSearch.onclick = () => {
+                build("");
+            };
+
+            const trendingList = files.filter(f =>
+                topGames.has(f) &&
+                !f.toLowerCase().startsWith('dv') &&
+                f.toLowerCase().includes(filter)
+            );
+
+            if (trendingList.length) {
+                const sec = document.createElement('div');
+                sec.className = 'section';
+                sec.id = 'trendingSection';
+                sec.innerHTML = `<h2>Trending (${trendingList.length})</h2>`;
+                trendingList.forEach(f => {
+                    sec.appendChild(createGameBtn(f));
+                    gameCount++;
+                });
+                main.appendChild(sec);
+
+                const trendBtn = document.createElement('button');
+                trendBtn.className = 'sidebar-btn';
+                trendBtn.textContent = '✦';
+                trendBtn.title = 'Trending';
+                trendBtn.onclick = () => {
+                    document.getElementById("trendingSection")?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                };
+                sidebar.appendChild(trendBtn);
+            }
+
             if (favorites.length) {
                 const favBtn = document.createElement('button');
                 favBtn.className = 'sidebar-btn';
@@ -3905,42 +4009,25 @@
                         block: "start"
                     });
                 };
-                sidebar.appendChild(favBtn);
-            }
-            main.innerHTML = `
-    
-																																						<div id="searchWrap">
-																																							<div class="searchBox">
-																																								<input id="search" placeholder="Search games..." value="${filter}">
-																																									<button id="clearSearch" title="Clear search">×</button>
-																																								</div>
-																																							</div>
-`;
-            const search = document.getElementById("search");
-            search.addEventListener("input", (e) => {
-                build(e.target.value.toLowerCase());
-            });
-            const clearSearch = document.getElementById("clearSearch");
 
-            function updateClearButton() {
-                clearSearch.style.display = search.value ? "block" : "none";
-            }
-            updateClearButton();
-            clearSearch.onclick = () => {
-                build("");
-            };
-            if (favorites.length) {
                 const sec = document.createElement('div');
                 sec.className = 'section';
                 sec.id = 'favoritesSection';
-                sec.innerHTML = `
-																																							<h2>Favorites (${favorites.length})</h2>`;
-                favorites.filter(f => !f.toLowerCase().startsWith('dv')).filter(f => f.toLowerCase().includes(filter)).forEach(f => {
-                    sec.appendChild(createGameBtn(f));
-                    gameCount++;
-                });
-                if (sec.children.length > 1) main.appendChild(sec);
+                sec.innerHTML = `<h2>Favorites (${favorites.length})</h2>`;
+                favorites
+                    .filter(f => !f.toLowerCase().startsWith('dv'))
+                    .filter(f => f.toLowerCase().includes(filter))
+                    .forEach(f => {
+                        sec.appendChild(createGameBtn(f));
+                        gameCount++;
+                    });
+
+                if (sec.children.length > 1) {
+                    main.appendChild(sec);
+                    sidebar.appendChild(favBtn);
+                }
             }
+
             if (isAdmin) {
                 const adminGames = files.filter(f => f.toLowerCase().startsWith('dv'));
                 if (adminGames.length) {
@@ -3969,6 +4056,7 @@
                     }
                 }
             }
+
             const letters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
             letters.forEach(l => {
                 const sec = document.createElement('div');
@@ -4000,26 +4088,27 @@
                     sidebar.appendChild(b);
                 }
             });
+
             if (filter && gameCount === 0) {
                 const noResults = document.createElement("div");
                 noResults.className = "noResults";
                 noResults.innerHTML = `
-        
-																																					<div class="no-games">
-    <h2>No games found</h2>
-    <p>Try a different search, or suggest a game for Nol’sGames!</p>
-    <a
-        class="recommend-game-btn"
-        href="https://docs.google.com/forms/d/e/1FAIpQLSfAnTiVCigIhw4u-KxvoQvdbKAAL0i-ULae3BVSwW9P2ydt1A/viewform"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        Recommend a Game <span>↗</span>
-    </a>
-</div>
-    `;
+            <div class="no-games">
+                <h2>No games found</h2>
+                <p>Try a different search, or suggest a game for Nol’sGames!</p>
+                <a
+                    class="recommend-game-btn"
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSfAnTiVCigIhw4u-KxvoQvdbKAAL0i-ULae3BVSwW9P2ydt1A/viewform"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Recommend a Game <span>↗</span>
+                </a>
+            </div>
+        `;
                 main.appendChild(noResults);
             }
+
             search.focus();
             search.setSelectionRange(search.value.length, search.value.length);
             requestAnimationFrame(() => {
@@ -4027,16 +4116,22 @@
             });
         }
 
+
         function createGameBtn(f) {
             const btn = document.createElement('div');
             const lowerName = f.toLowerCase();
             const isNG = lowerName.startsWith("ng");
             const isDV = lowerName.startsWith("dv");
+            const isTop = topGames.has(f);
             btn.className = 'game-btn' + (favorites.includes(f) ? ' fav' : '');
-            if (isNG) {
+            if (isNG && !isTop) {
                 btn.classList.add('rainbow-game');
             }
+            if (isTop) {
+                btn.classList.add('top-game');
+            }
             const text = document.createElement('span');
+
             text.textContent = f;
             text.title = f;
             text.style.flex = "1";
