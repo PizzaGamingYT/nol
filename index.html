@@ -1123,18 +1123,50 @@
         }
 
 
+        #topbarRight {
+            margin-left: auto;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
         #adminIndicator {
             display: none;
-            position: absolute;
-            right: 50px;
-            top: 50%;
-            transform: translateY(-50%);
             color: #fff;
             font-family: "Commissioner", sans-serif;
             font-weight: 700;
             -webkit-text-stroke: 7.5px black;
             paint-order: stroke fill;
+            white-space: nowrap;
         }
+
+        #activeUsersBadge {
+            background: #222;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-family: "Commissioner", sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        #activeUsersBadge::first-letter {
+            color: #22c55e;
+        }
+
+        body.theme-light #activeUsersBadge {
+            background: #fff;
+            color: #171717;
+            border: 1px solid #ccc;
+        }
+
+        body.theme-party #activeUsersBadge {
+            background: #29113e;
+            border: 1px solid #b388ff;
+        }
+
 
         .no-transition+.ngSlider {
             transition: none !important;
@@ -2793,12 +2825,16 @@
     <div id="topbar">
         <img id="logo" src="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/logo.png">
         <button class="tab" onclick="showTab('games')">Games</button>
-        <button class="tab" onclick="window.open('https://docs.google.com/document/d/1BaIyWZoUosVcc7D3rwwEsx7-fWeDGgD4DC45MmIpTog/edit?tab=t.d7cju37w6zwj','_blank')">Info</button>
-        <button class="tab" onclick="window.open('https://docs.google.com/document/d/1BaIyWZoUosVcc7D3rwwEsx7-fWeDGgD4DC45MmIpTog/edit?tab=t.0','_blank')">Terminal</button>
-        <button class="tab" onclick="window.open('https://docs.google.com/document/d/1BaIyWZoUosVcc7D3rwwEsx7-fWeDGgD4DC45MmIpTog/edit?tab=t.biyfduhv1w7','_blank')">Extra</button>
+        <button class="tab" onclick="window.open('https://google.com')">Info</button>
+        <button class="tab" onclick="window.open('https://google.com')">Terminal</button>
+        <button class="tab" onclick="window.open('https://google.com')">Extra</button>
         <button class="tab" onclick="showTab('settings')">Settings</button>
-        <span id="adminIndicator" onclick="openAdminPanel()" style="cursor: pointer;">⚒︎ Administrator</span>
+        <div id="topbarRight">
+            <span id="adminIndicator" onclick="openAdminPanel()" style="cursor: pointer;">⚒︎ Administrator</span>
+            <span id="activeUsersBadge" title="Players currently online">● 1 active user</span>
+        </div>
     </div>
+
     <div id="ticker">
         <div id="tickerText"></div>
     </div>
@@ -2979,6 +3015,37 @@
 
         const alertTimestamps = [];
         let fatalErrorTriggered = false;
+
+        const ACTIVE_USER_ID = localStorage.getItem('ngActiveUserId') || (() => {
+            const id = 'ng_' + Math.random().toString(36).slice(2, 14);
+            localStorage.setItem('ngActiveUserId', id);
+            return id;
+        })();
+
+        async function sendActiveUserHeartbeat() {
+            try {
+                const res = await fetch(`${API_URL}/heartbeat`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userId: ACTIVE_USER_ID
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const badge = document.getElementById("activeUsersBadge");
+                    if (badge && typeof data.activeUsers === "number") {
+                        badge.textContent = `● ${data.activeUsers} online`;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        sendActiveUserHeartbeat();
+        setInterval(sendActiveUserHeartbeat, 45000);
+
 
         function trackAlert() {
             const now = Date.now();
@@ -4393,7 +4460,7 @@
             downloadBtn.className = "tab";
             downloadBtn.textContent = "Downloads";
             downloadBtn.onclick = () => showTab("downloads");
-            document.getElementById("topbar").appendChild(downloadBtn);
+            document.getElementById("topbar").insertBefore(downloadBtn, document.getElementById("topbarRight"));
         }
 
 
