@@ -1,5 +1,12 @@
 name: Update version.json
 
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'version.json'
+
 permissions:
   contents: write
 
