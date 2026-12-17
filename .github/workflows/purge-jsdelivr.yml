@@ -6,6 +6,10 @@ on:
       - main
     paths-ignore:
       - 'version.json'
+  workflow_run:
+    workflows: ["Update version.json"]
+    types:
+      - completed
 
 jobs:
   purge:
@@ -19,6 +23,7 @@ jobs:
             -d '{
               "path": [
                 "/gh/PizzaGamingYT/nol/index.html",
+                 "/gh/PizzaGamingYT/nol/version.json",
                 "/gh/PizzaGamingYT/nol/list.js"
               ]
             }'
