@@ -1,11 +1,5 @@
 name: Update version.json
 
-on: 
-  workflow_run:
-    workflows: ["Purge jsDelivr Cache"]
-    types:
-      - completed
-
 permissions:
   contents: write
 
