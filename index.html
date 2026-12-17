@@ -5164,11 +5164,19 @@ ${isAdmin ? `
             updateCheckRunning = true;
 
             try {
-                const res = await fetch(
-                    'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/version.json' + Date.now(), {
+                const commitRes = await fetch(
+                    'https://api.github.com/repos/PizzaGamingYT/nol/commits/main?t=' + Date.now(), {
                         cache: 'no-store'
                     }
                 );
+                if (!commitRes.ok) throw new Error('Failed to fetch latest commit');
+                const commitData = await commitRes.json();
+                const latestCommit = commitData.sha;
+
+                const cdnUrl = `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol@${latestCommit}/version.json?t=` + Date.now();
+                const res = await fetch(cdnUrl, {
+                    cache: 'no-store'
+                });
                 if (!res.ok) throw new Error('Failed to check version');
 
                 const data = await res.json();
@@ -5188,8 +5196,6 @@ ${isAdmin ? `
 
         checkForCodeUpdates();
         setInterval(checkForCodeUpdates, UPDATE_CHECK_INTERVAL);
-
-
 
         async function checkForCodeUpdates() {
             if (updateCheckRunning) return;
@@ -5485,5 +5491,4 @@ ${isAdmin ? `
         console.log("%cDon't mess around in here unless you know what you're doing. If you think you do, you probably don't!", "font-weight: bold; font-size: 16px;");
     </script>
 </body>
-
 </html>
