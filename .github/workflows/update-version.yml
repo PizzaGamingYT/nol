@@ -19,7 +19,7 @@ jobs:
           ref: main
 
       - run: |
-          echo "{\"version\": \"${{ github.event.workflow_run.head_sha }}\", \"updated\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > version.json
+          echo "{\"version\": \"${{ github.sha }}\", \"updated\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > version.json
 
       - run: |
           git config user.name "github-actions[bot]"
