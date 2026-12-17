@@ -5155,7 +5155,7 @@ ${isAdmin ? `
             reader.readAsText(file);
         }
 
-        const UPDATE_CHECK_INTERVAL = 30_000;
+        const UPDATE_CHECK_INTERVAL = 90_000;
         let currentVersion = null;
         let updateCheckRunning = false;
 
@@ -5197,30 +5197,7 @@ ${isAdmin ? `
         checkForCodeUpdates();
         setInterval(checkForCodeUpdates, UPDATE_CHECK_INTERVAL);
 
-        async function checkForCodeUpdates() {
-            if (updateCheckRunning) return;
-            updateCheckRunning = true;
-
-            try {
-                const serverCode = await getServerCode();
-
-                if (serverCodeSnapshot === null) {
-                    serverCodeSnapshot = serverCode;
-                } else if (serverCode !== serverCodeSnapshot) {
-                    console.log('[Nol’sGames] Code update detected. Reloading...');
-                    window.location.reload();
-                    return;
-                }
-            } catch (error) {
-                console.warn('[Nol’sGames] Update check failed:', error);
-            } finally {
-                updateCheckRunning = false;
-            }
-        }
-
-        checkForCodeUpdates();
-        setInterval(checkForCodeUpdates, UPDATE_CHECK_INTERVAL);
-
+        
         applyTickerSetting();
 
         function adminLogout() {
