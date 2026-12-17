@@ -3630,8 +3630,8 @@
             }
         }
         applyTickerSetting();
-        const TOU_VERSION = '2.0';
-        const TOU_EFFECTIVE_DATE = 'December 9, 2026';
+        const TOU_VERSION = '2.1';
+        const TOU_EFFECTIVE_DATE = 'December 16, 2026';
         const TOU_ACCEPTANCE_KEY = 'ngTermsAcceptance';
 
         function hasAcceptedCurrentTerms() {
@@ -3656,7 +3656,7 @@
         const tocPages = [`
     <h2>NOL’SGAMES TERMS OF USE & PRIVACY POLICY</h2>
 
-    <p><strong>EFFECTIVE DATE:</strong> DECEMBER 9, 2026</p>
+    <p><strong>EFFECTIVE DATE:</strong> DECEMBER 16, 2026</p>
 
     <p>Welcome to Nol’sGames. These Terms of Use and Privacy Policy ("Terms" or "Policy") explain the rules for using Nol’sGames, how the website operates, and how information is handled when you visit or use our services.</p>
 
@@ -3707,7 +3707,7 @@
 
     <p>Nol’sGames relies on external providers to make the website available and deliver its features.</p>
 
-    <p>The website is hosted through <strong>GitHub Pages</strong>, while <strong>jsDelivr</strong> delivers website resources, game lists, game files, and other content from external repositories. <strong>Koyeb</strong> hosts backend functionality used for administrative authentication and certain validation features. <strong>Google Fonts</strong> provides fonts displayed on the website.</p>
+    <p>The website is hosted through <strong>GitHub Pages</strong> and routed through <strong>Cloudflare</strong> for content delivery, performance, security, DDoS protection, and website analytics, while <strong>jsDelivr</strong> delivers website resources, game lists, game files, and other content from external repositories. <strong>Koyeb</strong> hosts backend functionality used for administrative authentication, active-user counting, and certain validation features. <strong>Google Fonts</strong> provides fonts displayed on the website.</p>
 
     <p>Individual games and future features can also rely on additional external providers.</p>
 
@@ -3741,7 +3741,7 @@
     <hr>
     <h3>7. BACKEND & ADMINISTRATIVE SERVICES</h3>
 
-    <p>Nol’sGames uses backend services for certain restricted functionality, including administrative authentication and feature validation. These services are separate from the ordinary browser-based gaming experience.</p>
+    <p>Nol’sGames uses backend services for restricted functionality (including administrative authentication and feature validation) as well as anonymous, temporary session heartbeats used solely to display the live active-user count. These services are separate from the ordinary browser-based gaming experience.</p>
 
     <p>When relevant administrative features are used, authentication credentials, tokens, and validation information can be transmitted to the backend to process the requested action.</p>
 
@@ -3774,7 +3774,7 @@
 
     <p>This information can include your IP address, browser and device details, requested URLs and resources, referring domains, request dates and times, and other technical data used to deliver content, maintain security, and troubleshoot problems.</p>
 
-    <p>GitHub Pages and jsDelivr, for example, process requests as part of delivering website files and operating their infrastructure.</p>
+    <p>GitHub Pages, Cloudflare, and jsDelivr, for example, process requests as part of delivering website files, providing security and analytics, and operating their infrastructure.</p>
 
     <p><strong>This processing is handled by the relevant providers and is subject to their own privacy policies.</strong> We do not control every piece of technical information these providers collect or how long they retain it.</p>
 
@@ -3814,7 +3814,7 @@
 
     <p>If you have a question or concern about information handled directly by Nol’sGames, you can contact us using the details in Section 16.</p>
 
-    <p>If your request concerns information held by GitHub, jsDelivr, Koyeb, an individual game developer, or another independent provider, you may need to contact that provider directly.</p>
+    <p>If your request concerns information held by GitHub, Cloudflare, jsDelivr, Koyeb, an individual game developer, or another independent provider, you may need to contact that provider directly.</p>
 
     <hr>
     <h3>9. DOWNLOADS & EXTERNAL FILES</h3>
