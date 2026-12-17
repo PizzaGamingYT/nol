@@ -1,11 +1,6 @@
 name: Purge jsDelivr Cache
 
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - 'version.json'
   workflow_run:
     workflows: ["Update version.json"]
     types:
