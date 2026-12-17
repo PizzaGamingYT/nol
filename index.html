@@ -5155,26 +5155,40 @@ ${isAdmin ? `
             reader.readAsText(file);
         }
 
-        const UPDATE_CHECK_INTERVAL = 10_000;
-        let serverCodeSnapshot = null;
+        const UPDATE_CHECK_INTERVAL = 30_000;
+        let currentVersion = null;
         let updateCheckRunning = false;
 
+        async function checkForCodeUpdates() {
+            if (updateCheckRunning) return;
+            updateCheckRunning = true;
 
-        async function getServerCode() {
-            const url =
-                'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/index.html?t=' +
-                Date.now();
+            try {
+                const res = await fetch(
+                    'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/version.json' + Date.now(), {
+                        cache: 'no-store'
+                    }
+                );
+                if (!res.ok) throw new Error('Failed to check version');
 
-            const response = await fetch(url, {
-                cache: 'no-store'
-            });
+                const data = await res.json();
 
-            if (!response.ok) {
-                throw new Error('Could not fetch Nol\'sGames update');
+                if (currentVersion === null) {
+                    currentVersion = data.version;
+                } else if (data.version !== currentVersion) {
+                    console.log('[Nol’sGames] Update detected. Reloading...');
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.warn('[Nol’sGames] Update check failed:', error);
+            } finally {
+                updateCheckRunning = false;
             }
-
-            return await response.text();
         }
+
+        checkForCodeUpdates();
+        setInterval(checkForCodeUpdates, UPDATE_CHECK_INTERVAL);
+
 
 
         async function checkForCodeUpdates() {
