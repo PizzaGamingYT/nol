@@ -3037,7 +3037,7 @@
                     const data = await res.json();
                     const badge = document.getElementById("activeUsersBadge");
                     if (badge && typeof data.activeUsers === "number") {
-                        badge.textContent = `● ${data.activeUsers} online`;
+                        badge.textContent = `● ${data.activeUsers} active ${data.activeUsers === 1 ? 'user' : 'users'}`;
                     }
                 }
             } catch (_) {}
