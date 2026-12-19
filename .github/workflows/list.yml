@@ -1,0 +1,25 @@
+name: Convert list.js to list.json
+on:
+  push:
+    paths:
+      - 'list.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node -e "global.window={}; require('./list.js'); require('fs').writeFileSync('list.json', JSON.stringify(window.files, null, 2));"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add list.json
+          git diff --cached --quiet || git commit -m "Update list.json"
+          git push
