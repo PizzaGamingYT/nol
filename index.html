@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,8 +17,6 @@
     <meta name="keywords" content="games, browser games, html5 games, nolsgames, nols games, online games">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://nolsgames.xyz">
-
-
     <style>
         body {
             margin: 0;
@@ -166,8 +163,8 @@
         }
 
         body.ticker-hidden #sidebar {
-            top: 60px;
-            height: calc(100% - 60px);
+            top: 56px;
+            height: calc(100% - 56px);
         }
 
         #main {
@@ -3946,7 +3943,8 @@
 
             updateTocAcceptButton();
 
-            modal.style.display = 'block';
+modal.style.display = 'flex';
+
         }
 
         function closeToc() {
@@ -4411,7 +4409,7 @@
                 document.head.appendChild(favicon);
             }
             favicon.type = 'image/png';
-            favicon.href = p.icon || 'https://jsdelivr.net';
+            favicon.href = p.icon || 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico';
 
             document.onkeydown = (e) => {
                 if (typeof e.key === "string" && e.key.toLowerCase() === panicKeyValue.toLowerCase()) {
@@ -4749,9 +4747,6 @@
                 childList: true,
                 subtree: true
             });
-            observer.observe(main, {
-                childList: true
-            });
         }
 
         function applyThemepack() {
@@ -4929,7 +4924,8 @@
 																																										<div class="download-info">
 																																											<div>
                         By downloading, you agree to the 
-																																												<a class="toc-link"; href="#"; onclick="openToc(hasAcceptedCurrentTerms())"; return false;>Terms & Conditions & Privacy Policy</a>
+<a class="toc-link" href="#" onclick="openToc(hasAcceptedCurrentTerms()); return false;">Terms & Conditions and Privacy Policy</a>
+
 																																											</div>
 																																										</div>
 																																									</div>
