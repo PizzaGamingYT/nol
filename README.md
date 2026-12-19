@@ -2,7 +2,7 @@
 
 youve stumbled across the nolsgames main repository! nolsgames is a browser based web software with tons of games, features, and updates! 
 
-<image src="https://nolsgames.xyz/logo.png"></image>
+<image src="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/logo.png"></image>
 <br> 
 ## how to play
 you can play by using the awesome domain at [nolsgames.xyz](https://nolsgames.xyz)!
