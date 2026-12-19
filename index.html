@@ -4004,11 +4004,9 @@
 
         async function loadGameList() {
             try {
-                const res = await fetch('https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/list.js?t=' + Date.now());
-                const js = await res.text();
-                eval(js);
-
-                const rawFiles = window.files || [];
+                const res = await fetch('https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/list.json?t=' + Date.now());
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rawFiles = await res.json();
                 const parsedFiles = [];
                 topGames = new Set();
                 const TOP_KEY = "✧";
