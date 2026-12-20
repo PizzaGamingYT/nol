@@ -3068,7 +3068,7 @@
         function alertNotice(type, message) {
             if (type === "alert") trackAlert();
             if (type === "fatal") {
-                message = "A major error occured and Nol'sGames now requires a reboot to run correctly. Nol'sGames will automatically reload in 3 seconds.";
+                message = "A major error occurred and Nol'sGames now requires a reboot to run correctly. Nol'sGames will automatically reload in 3 seconds.";
                 console.error(message);
             } else if (type === "success") {
                 console.log(message);
@@ -4414,8 +4414,6 @@ modal.style.display = 'flex';
                 document.getElementById('tabName').value = '';
                 document.getElementById('panicKey').value = defaultPreset.key;
                 document.getElementById('panicLink').value = defaultPreset.link;
-                const preview = document.getElementById('faviconPreview');
-                if (preview) preview.style.display = 'none';
                 applyPreset();
                 location.reload();
             });
