@@ -5186,13 +5186,23 @@ ${isAdmin ? `
                 build();
             });
         }
+                let lastGlobalErrorNotice = 0;
+
+        function reportBackgroundError(detail) {
+            console.error(detail);
+            const now = Date.now();
+            if (now - lastGlobalErrorNotice < 5000) return;
+            lastGlobalErrorNotice = now;
+            alertNotice("warning", "A background error occurred. Check the console for details.");
+        }
+
         window.addEventListener("error", (event) => {
-            console.error(event.error || event.message);
-            alertNotice("alert", "Something went wrong. Check the console for details.");
+            if (!event.error && !event.message) return;
+            reportBackgroundError(event.error || event.message);
         });
+
         window.addEventListener("unhandledrejection", (event) => {
-            console.error(event.reason);
-            alertNotice("alert", "Something went wrong. Check the console for details.");
+            reportBackgroundError(event.reason);
         });
 
         const PARTY_FIREWORK_FREQUENCY_KEY = 'ngPartyFireworkFrequency';
