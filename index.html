@@ -3012,6 +3012,7 @@
 
         const alertTimestamps = [];
         let fatalErrorTriggered = false;
+        let currentVersion = null;
 
         const ACTIVE_USER_ID = localStorage.getItem('ngActiveUserId') || (() => {
             const id = 'ng_' + Math.random().toString(36).slice(2, 14);
@@ -3035,6 +3036,14 @@
                     const badge = document.getElementById("activeUsersBadge");
                     if (badge && typeof data.activeUsers === "number") {
                         badge.textContent = `● ${data.activeUsers} active ${data.activeUsers === 1 ? 'user' : 'users'}`;
+                    }
+                    if (data.version) {
+                        if (currentVersion === null) {
+                            currentVersion = data.version;
+                        } else if (data.version !== currentVersion) {
+                            console.log('[Nol’sGames] Update detected. Reloading...');
+                            window.location.reload();
+                        }
                     }
                 }
             } catch (_) {}
@@ -5129,49 +5138,6 @@ ${isAdmin ? `
             reader.readAsText(file);
         }
 
-        const UPDATE_CHECK_INTERVAL = 90_000;
-        let currentVersion = null;
-        let updateCheckRunning = false;
-
-        async function checkForCodeUpdates() {
-            if (updateCheckRunning) return;
-            updateCheckRunning = true;
-
-            try {
-                const commitRes = await fetch(
-                    'https://api.github.com/repos/PizzaGamingYT/nol/commits/main?t=' + Date.now(), {
-                        cache: 'no-store'
-                    }
-                );
-                if (!commitRes.ok) throw new Error('Failed to fetch latest commit');
-                const commitData = await commitRes.json();
-                const latestCommit = commitData.sha;
-
-                const cdnUrl = `https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol@${latestCommit}/version.json?t=` + Date.now();
-                const res = await fetch(cdnUrl, {
-                    cache: 'no-store'
-                });
-                if (!res.ok) throw new Error('Failed to check version');
-
-                const data = await res.json();
-
-                if (currentVersion === null) {
-                    currentVersion = data.version;
-                } else if (data.version !== currentVersion) {
-                    console.log('[Nol’sGames] Update detected. Reloading...');
-                    window.location.reload();
-                }
-            } catch (error) {
-                console.warn('[Nol’sGames] Update check failed:', error);
-            } finally {
-                updateCheckRunning = false;
-            }
-        }
-
-        checkForCodeUpdates();
-        setInterval(checkForCodeUpdates, UPDATE_CHECK_INTERVAL);
-
-        
         applyTickerSetting();
 
         function adminLogout() {
