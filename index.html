@@ -4246,9 +4246,9 @@ modal.style.display = 'flex';
             text.style.overflow = "hidden";
             text.style.whiteSpace = "nowrap";
             text.style.textOverflow = "ellipsis";
-            text.title = f;
-            const star = document.createElement('span');
+            btn.appendChild(text);
             if (!isDV) {
+                const star = document.createElement('span');
                 star.className = 'star ' + (favorites.includes(f) ? 'on' : 'off');
                 star.style.flexShrink = "0";
                 star.style.marginLeft = "12px";
@@ -4266,6 +4266,7 @@ modal.style.display = 'flex';
                     }
                     localStorage.setItem("favorites", JSON.stringify(favorites));
                 };
+                btn.appendChild(star); 
             }
             btn.onclick = () => {
 
@@ -4315,7 +4316,6 @@ modal.style.display = 'flex';
 
                 openSelectedGame();
             };
-            btn.append(text, star);
             return btn;
         }
         document.getElementById('adminPassword').addEventListener('keydown', (e) => {
