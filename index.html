@@ -1990,10 +1990,18 @@
                 background: transparent;
             }
 
-            body.theme-party #main>*:not(#partyStarsLayer) {
+            body.theme-party #main>*:not(#partyStarsLayer):not(#searchWrap) {
                 position: relative;
                 z-index: 1;
             }
+
+            body.theme-party #searchWrap {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background: #170b27;
+            }
+
 
             body.theme-party #tocModal .modal button,
             body.theme-party #presetModal .presetBox button {
@@ -4493,7 +4501,7 @@ ${isThemepackUnlocked('party') ? `<div class="themepack-card">
     <p class="pack-status">Rarity: Limited</p>
     <p><i>“did anyone order the cake?”</i></p>
     <p>Makes the site purple and has firework effects.</p>
-    <p>Obtained by playing on 10/15/26 for the Nol’sGames 1st Anniversary event!</p>
+    <p>Obtained by playing on 10/15/26 or 10/16/26 for the Nol’sGames 1st Anniversary event!</p>
     <p class="pack-status">${isThemepackUnlocked('party') ? 'Unlocked' : (new Date().toISOString().slice(0, 10) > '2026-10-15' ? 'Permanently unobtainable' : 'Available only on October 15th and October 16th, 2026')}</p>
     <label for="partyFireworkFrequency" style="display:block;margin:12px 0 5px;font-weight:700;">Firework frequency: <span id="partyFireworkFrequencyValue">${getPartyFireworkFrequency() >= 2000 ? 'Never' : `${getPartyFireworkFrequency()} ms`}</span></label>
     <input id="partyFireworkFrequency" type="range" min="100" max="2000" step="50" value="${getPartyFireworkFrequency()}" style="width:100%;accent-color:#ffffff;" oninput="setPartyFireworkFrequency(this.value)">
