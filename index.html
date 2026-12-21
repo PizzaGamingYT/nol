@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,2801 +19,2219 @@
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://nolsgames.xyz">
     <style>
-        body {
-            margin: 0;
-            font-family: "Commissioner", sans-serif;
-            background: #111;
-            color: #fff;
-            overflow: hidden;
-        }
-
-        #ticker {
-            position: fixed;
-            top: 56px;
-            left: 0;
-            width: 100%;
-            height: 28px;
-            background: #ff4d00;
-            overflow: hidden;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-        }
-
-        #tickerText {
-            position: absolute;
-            white-space: nowrap;
-            font-family: "Shrikhand";
-            will-change: transform;
-            -webkit-text-stroke: 7.5px black;
-            paint-order: stroke fill;
-        }
-
-        .ngToggleWrap {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: fit-content;
-            min-width: 260px;
-            background: #222222;
-            color: #fff;
-            border: 2px solid #ff4d00;
-            border-radius: 12px;
-            padding: 12px;
-            font-family: "Commissioner", sans-serif;
-            box-sizing: border-box;
-            cursor: pointer;
-        }
-
-        .ngToggleWrap:hover {
-            background: #ff4d00;
-        }
-
-        .ngSwitch {
-            position: relative;
-            width: 42px;
-            height: 22px;
-            margin-left: 12px;
-            flex-shrink: 0;
-        }
-
-        .ngSwitch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .ngSlider {
-            position: absolute;
-            inset: 0;
-            background: #111;
-            border: 2px solid #fff;
-            border-radius: 999px;
-            transition: .2s;
-        }
-
-        .ngSlider:before {
-            content: "";
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            left: 2px;
-            top: 2px;
-            background: #FFF;
-            border-radius: 50%;
-            transition: .2s;
-        }
-
-        .ngSwitch input:checked+.ngSlider {
-            background: #FF4D00;
-        }
-
-        .ngSwitch input:checked+.ngSlider:before {
-            transform: translateX(18px);
-            background: #FFF;
-        }
-
-        .section {
-            scroll-margin-top: 70px;
-        }
-
-        #topbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: #ff4d00;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 9998;
-        }
-
-        #logo {
-            height: 36px;
-        }
-
-        .tab {
-            background: #ff4d00;
-            border: 0;
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 16px;
-            cursor: pointer;
-            font-family: "Shrikhand";
-            -webkit-text-stroke: 7.5px black;
-            paint-order: stroke fill;
-        }
-
-        .tab:hover {
-            background: #222;
-        }
-
-        #sidebar {
-            display: none;
-            position: fixed;
-            top: 84px;
-            left: 0;
-            width: 60px;
-            height: calc(100% - 84px);
-            overflow: auto;
-            background: #111;
-            z-index: 5;
-            transition: top .2s ease, height .2s ease;
-        }
-
-        body.ticker-hidden #sidebar {
-            top: 56px;
-            height: calc(100% - 56px);
-        }
-
-        #main {
-            margin-left: 0;
-            margin-top: 84px;
-            height: calc(100vh - 84px);
-            overflow: auto;
-            padding: 0 10px;
-            box-sizing: border-box;
-        }
-
-        body.ticker-hidden #main {
-            margin-top: 56px;
-            height: calc(100vh - 56px);
-        }
-
-        .withSidebar #sidebar {
-            display: block;
-        }
-
-        .withSidebar #main {
-            margin-left: 70px;
-        }
-
-        #searchWrap {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            padding: 10px 0;
-            background: #111;
-        }
-
-        #search {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 14px;
-            border-radius: 14px;
-            border: 2px solid #222;
-            background: #222;
-            color: #fff;
-            font-family: "Shrikhand";
-        }
-
-        #search:focus {
-            outline: none;
-            border-color: #ff4d00;
-        }
-
-        .sidebar-btn {
-            display: block;
-            width: 100%;
-            padding: 8px;
-            background: #222;
-            color: #fff;
-            border: none;
-            font-family: "Shrikhand";
-        }
-
-        .sidebar-btn:hover {
-            background: #ff4d00;
-        }
-
-        .section {
-            margin-bottom: 20px;
-        }
-
-        .section h2 {
-            margin: 10px 0;
-        }
-
-        .copyright-footer {
-            text-align: center;
-            padding: 30px 15px 40px;
-            margin-top: 20px;
-            font-size: 9px;
-            color: #888;
-            border-top: 1px solid #222;
-        }
-
-        .copyright-footer a {
-            color: #ff4d00;
-            text-decoration: none;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .copyright-footer a:hover {
-            text-decoration: underline;
-        }
-
-        body.theme-dark .copyright-footer {
-            border-top-color: #292929;
-        }
-
-        body.theme-dark .copyright-footer a {
-            color: #fff;
-        }
-
-        body.theme-light .copyright-footer {
-            color: #666;
-            border-top-color: #ddd;
-        }
-
-        body.theme-light .copyright-footer a {
-            color: #171717;
-        }
-
-        body.theme-party .copyright-footer {
-            color: #b8a3d1;
-            border-top-color: #3d1c59;
-        }
-
-        body.theme-party .copyright-footer a {
-            color: #e0aaff;
-        }
-
-
-        .game-btn {
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
-            padding: 14px;
-            margin: 6px 0;
-            background: #222;
-            color: #fff;
-            border: 2px solid #222;
-            border-radius: 14px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: background-color .25s ease,
-                border-color .25s ease,
-                color .25s ease,
-                transform .15s ease;
-        }
-
-        .game-btn:hover {
-            background: #ff4d00;
-        }
-
-        .rainbow-game {
-            border-color: transparent;
-            background:
-                linear-gradient(#222, #222) padding-box,
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) border-box;
-            transition: .25s;
-        }
-
-        .rainbow-game:hover {
-            background:
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) padding-box,
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) border-box;
-            color: white;
-            transition: .25s;
-        }
-
-        .rainbow-game:hover .star.off::after {
-            color: white;
-        }
-
-        .rainbow-game:hover .star.on::after {
-            color: gold;
-        }
-
-        .rainbow-game.fav {
-            border-color: transparent;
-            background:
-                linear-gradient(#222, #222) padding-box,
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) border-box;
-            transition: .25s;
-        }
-
-        .rainbow-game.fav:hover {
-            background:
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) padding-box,
-                linear-gradient(90deg,
-                    red, orange, yellow, lime, cyan, blue, violet) border-box;
-            color: white;
-            transition: .25s;
-        }
-
-        .game-btn.fav:not(.rainbow-game) {
-            border-color: #222;
-        }
-
-        .star {
-            cursor: pointer;
-            position: relative;
-        }
-
-        .star.off::after {
-            content: "★";
-            color: #888;
-        }
-
-        .star.on::after {
-            content: "★";
-            color: gold;
-        }
-
-        .game-btn:hover .star::after {
-            color: white;
-        }
-
-        .danger {
-            background: red;
-            color: #fff;
-            border: none;
-            padding: 12px;
-            border-radius: 12px;
-            cursor: pointer;
-        }
-
-        .standard {
-            background: #222222;
-            color: #fff;
-            border: 2px solid #ff4d00;
-            padding: 12px;
-            border-radius: 12px;
-            cursor: pointer;
-        }
-
-        .standard:hover {
-            background: #ff4d00;
-        }
-
-
-
-        #tocModal {
-            position: fixed;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            box-sizing: border-box;
-            background: rgba(0, 0, 0, .82);
-            backdrop-filter: blur(7px);
-            -webkit-backdrop-filter: blur(7px);
-            z-index: 10000;
-        }
-
-        /* Make the hidden attribute work even when CSS sets display */
-        #tocModal [hidden] {
-            display: none !important;
-        }
-
-        #tocModal .modal {
-            width: min(760px, 100%);
-            max-height: min(850px, 90vh);
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background: #151515;
-            color: #fff;
-            border: 1px solid #333;
-            border-top: 4px solid #ff4d00;
-            border-radius: 18px;
-            box-shadow: 0 20px 80px #000b;
-            box-sizing: border-box;
-        }
-
-        .toc-header {
-            flex: 0 0 auto;
-            padding: 22px 25px 15px;
-            border-bottom: 1px solid #303030;
-        }
-
-        .toc-header h2 {
-            margin: 0 0 7px;
-            font-size: 23px;
-            font-weight: 800;
-        }
-
-        .toc-description {
-            color: #aaa;
-            font-size: 13px;
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .toc-version {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 5px 9px;
-            background: #292929;
-            border: 1px solid #444;
-            border-radius: 7px;
-            color: #ff7138;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: .5px;
-        }
-
-        .toc-version:empty {
-            display: none;
-        }
-
-        .toc-content {
-            padding: 22px 25px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            flex: 1 1 auto;
-            min-height: 0;
-            line-height: 1.7;
-            scrollbar-width: thin;
-            scrollbar-color: #ff4d00 #222;
-            overscroll-behavior: contain;
-        }
-
-        .toc-content h2,
-        .toc-content h3 {
-            color: #fff;
-            font-weight: 800;
-        }
-
-        .toc-content h3 {
-            margin-top: 25px;
-            padding-bottom: 7px;
-            border-bottom: 1px solid #333;
-        }
-
-        .toc-content p,
-        .toc-content li {
-            color: #ccc;
-            font-size: 14px;
-        }
-
-        .toc-content strong,
-        .toc-content b {
-            color: #fff;
-        }
-
-        .toc-content a {
-            color: #ff7138;
-            text-decoration: underline;
-            text-decoration-color: #ff713866;
-            text-underline-offset: 3px;
-        }
-
-        .toc-content a:hover {
-            color: #ff9a70;
-        }
-
-        .toc-footer {
-            flex: 0 0 auto;
-            padding: 17px 22px;
-            border-top: 1px solid #303030;
-            background: #191919;
-        }
-
-        .toc-agreement {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            color: #bbb;
-            font-size: 12px;
-            line-height: 1.5;
-            margin-bottom: 15px;
-        }
-
-        .toc-agreement label {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            cursor: pointer;
-        }
-
-        .toc-agreement input {
-            margin-top: 3px;
-            accent-color: #ff4d00;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-
-        .toc-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        .toc-actions button,
-        .toc-close {
-            padding: 11px 18px;
-            border-radius: 10px;
-            font-family: "Commissioner", sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: background .2s, border-color .2s, transform .2s;
-        }
-
-        .toc-accept {
-            background: #ff4d00;
-            color: #fff;
-            border: 2px solid #ff4d00;
-        }
-
-        .toc-accept:disabled {
-            opacity: .4;
-            cursor: not-allowed;
-        }
-
-        .toc-accept:not(:disabled):hover {
-            background: #e84400;
-            border-color: #e84400;
-            transform: translateY(-1px);
-        }
-
-        .toc-decline {
-            background: #292929;
-            color: #fff;
-            border: 2px solid #444;
-        }
-
-        .toc-decline:hover {
-            background: #383838;
-            border-color: #666;
-        }
-
-        .toc-close {
-            display: block;
-            margin-left: auto;
-            background: #292929;
-            color: #fff;
-            border: 2px solid #444;
-        }
-
-        .toc-close:hover {
-            background: #383838;
-            border-color: #666;
-        }
-
-        .toc-decline-confirm {
-            display: block;
-            padding: 15px;
-            margin-top: 15px;
-            border: 1px solid #733;
-            background: #281717;
-            border-radius: 12px;
-        }
-
-        .toc-decline-confirm p {
-            color: #ddd;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        @media (max-width: 600px) {
+        @layer base, components, themes, overrides;
+
+        /* ========================================================================== 1. BASE & THEME TOKENS ========================================================================== */
+        @layer base {
+            :root {
+                --bg-main: #111;
+                --bg-surface: #222;
+                --bg-surface-alt: #1a1a1a;
+                --bg-hover: #ff4d00;
+                --bg-topbar: #ff4d00;
+                --bg-ticker: #ff4d00;
+                --bg-sidebar: #111;
+                --text-main: #fff;
+                --text-muted: #aaa;
+                --text-subtle: #888;
+                --accent: #ff4d00;
+                --accent-text: #ff4d00;
+                --border-color: #222;
+                --border-accent: #ff4d00;
+                --scroll-thumb: #ff4d00;
+                --scroll-track: #111;
+                --switch-bg: #ff4d00;
+                --switch-knob: #fff;
+            }
+
+            * {
+                scrollbar-width: thin;
+                scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+            }
+
+            ::-webkit-scrollbar {
+                width: 10px;
+                height: 10px;
+            }
+
+            ::-webkit-scrollbar-track,
+            ::-webkit-scrollbar-corner {
+                background: var(--scroll-track);
+                border-radius: 10px;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: var(--scroll-thumb);
+                border-radius: 10px;
+                border: 2px solid var(--scroll-track);
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                filter: brightness(1.15);
+            }
+
+            body {
+                margin: 0;
+                font-family: "Commissioner", sans-serif;
+                background: var(--bg-main);
+                color: var(--text-main);
+                overflow: hidden;
+            }
+        }
+
+        /* ========================================================================== 2. LAYOUT & COMPONENTS ========================================================================== */
+        @layer components {
+
+            /* Topbar & Ticker */
+            #topbar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                background: var(--bg-topbar);
+                padding: 10px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 9998;
+            }
+
+            #logo {
+                height: 36px;
+            }
+
+            #topbarRight {
+                margin-left: auto;
+                margin-right: 20px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            #adminIndicator {
+                display: none;
+                color: #fff;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 700;
+                -webkit-text-stroke: 7.5px black;
+                paint-order: stroke fill;
+                white-space: nowrap;
+            }
+
+            #activeUsersBadge {
+                background: #222;
+                color: #fff;
+                padding: 6px 12px;
+                border-radius: 14px;
+                font-family: "Commissioner", sans-serif;
+                font-size: 13px;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+
+            #activeUsersBadge::first-letter {
+                color: #22c55e;
+            }
+
+            .tab {
+                background: var(--bg-topbar);
+                border: 0;
+                color: #fff;
+                padding: 10px 16px;
+                border-radius: 16px;
+                cursor: pointer;
+                font-family: "Shrikhand";
+                -webkit-text-stroke: 7.5px black;
+                paint-order: stroke fill;
+            }
+
+            .tab:hover {
+                background: #222;
+            }
+
+            #ticker {
+                position: fixed;
+                top: 56px;
+                left: 0;
+                width: 100%;
+                height: 28px;
+                background: var(--bg-ticker);
+                overflow: hidden;
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+            }
+
+            #tickerText {
+                position: absolute;
+                white-space: nowrap;
+                font-family: "Shrikhand";
+                will-change: transform;
+                -webkit-text-stroke: 7.5px black;
+                paint-order: stroke fill;
+            }
+
+            /* Sidebar & Main */
+            #sidebar {
+                display: none;
+                position: fixed;
+                top: 84px;
+                left: 0;
+                width: 60px;
+                height: calc(100% - 84px);
+                overflow: auto;
+                background: var(--bg-sidebar);
+                z-index: 5;
+                transition: top 0.2s ease, height 0.2s ease;
+            }
+
+            body.ticker-hidden #sidebar {
+                top: 56px;
+                height: calc(100% - 56px);
+            }
+
+            #main {
+                margin-left: 0;
+                margin-top: 84px;
+                height: calc(100vh - 84px);
+                overflow: auto;
+                padding: 0 10px;
+                box-sizing: border-box;
+                background: var(--bg-main);
+            }
+
+            body.ticker-hidden #main {
+                margin-top: 56px;
+                height: calc(100vh - 56px);
+            }
+
+            .withSidebar #sidebar {
+                display: block;
+            }
+
+            .withSidebar #main {
+                margin-left: 70px;
+            }
+
+            .sidebar-btn {
+                display: block;
+                width: 100%;
+                padding: 8px;
+                background: var(--bg-surface);
+                color: var(--text-main);
+                border: none;
+                font-family: "Shrikhand";
+                cursor: pointer;
+            }
+
+            .sidebar-btn:hover {
+                background: var(--bg-hover);
+            }
+
+            /* Search */
+            #searchWrap {
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                padding: 10px 0;
+                background: var(--bg-main);
+            }
+
+            .searchBox {
+                position: relative;
+                width: 100%;
+            }
+
+            #search {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 14px 45px 14px 14px;
+                border-radius: 14px;
+                border: 2px solid var(--border-color);
+                background: var(--bg-surface);
+                color: var(--text-main);
+                font-family: "Shrikhand";
+            }
+
+            #search:focus {
+                outline: none;
+                border-color: var(--border-accent);
+            }
+
+            #clearSearch {
+                position: absolute;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 32px;
+                height: 32px;
+                border: none;
+                border-radius: 50%;
+                background: #333;
+                color: #fff;
+                font-size: 22px;
+                line-height: 1;
+                cursor: pointer;
+                display: none;
+            }
+
+            #clearSearch:hover {
+                background: #ff4d00;
+            }
+
+            /* Sections & Game Cards */
+            .section {
+                scroll-margin-top: 70px;
+                margin-bottom: 20px;
+            }
+
+            .section h2 {
+                margin: 10px 0;
+            }
+
+            .game-btn {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                padding: 14px;
+                margin: 6px 0;
+                background: var(--bg-surface);
+                color: var(--text-main);
+                border: 2px solid var(--border-color);
+                border-radius: 14px;
+                cursor: pointer;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+            }
+
+            .game-btn:hover {
+                background: var(--bg-hover);
+            }
+
+            .game-btn.top-game {
+                border: 2px solid gold;
+            }
+
+            .rainbow-game,
+            .rainbow-game.fav {
+                border-color: transparent;
+                background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
+                transition: 0.25s;
+            }
+
+            .rainbow-game:hover,
+            .rainbow-game.fav:hover {
+                background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
+                color: white;
+            }
+
+            .star {
+                cursor: pointer;
+                position: relative;
+            }
+
+            .star.off::after {
+                content: "★";
+                color: #888;
+            }
+
+            .star.on::after {
+                content: "★";
+                color: gold;
+            }
+
+            .game-btn:hover .star::after,
+            .rainbow-game:hover .star.off::after {
+                color: white;
+            }
+
+            .rainbow-game:hover .star.on::after {
+                color: gold;
+            }
+
+            .noResults {
+                text-align: center;
+                padding: 50px 20px;
+                color: #888;
+            }
+
+            .noResults h2 {
+                color: var(--text-main);
+            }
+
+            .no-games a {
+                color: var(--accent-text);
+                text-decoration: none;
+                font-weight: 700;
+            }
+
+            .no-games a:hover {
+                color: #ff6a2a;
+            }
+
+            /* Buttons & Toggles */
+            .danger {
+                background: red;
+                color: #fff;
+                border: none;
+                padding: 12px;
+                border-radius: 12px;
+                cursor: pointer;
+            }
+
+            .standard {
+                background: var(--bg-surface);
+                color: var(--text-main);
+                border: 2px solid var(--border-accent);
+                padding: 12px;
+                border-radius: 12px;
+                cursor: pointer;
+            }
+
+            .standard:hover {
+                background: var(--bg-hover);
+            }
+
+            .ngToggleWrap {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: fit-content;
+                min-width: 260px;
+                background: var(--bg-surface);
+                color: var(--text-main);
+                border: 2px solid var(--border-accent);
+                border-radius: 12px;
+                padding: 12px;
+                font-family: "Commissioner", sans-serif;
+                box-sizing: border-box;
+                cursor: pointer;
+            }
+
+            .ngToggleWrap:hover {
+                background: var(--bg-hover);
+            }
+
+            .ngSwitch {
+                position: relative;
+                width: 42px;
+                height: 22px;
+                margin-left: 12px;
+                flex-shrink: 0;
+            }
+
+            .ngSwitch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .ngSlider {
+                position: absolute;
+                inset: 0;
+                background: #111;
+                border: 2px solid #fff;
+                border-radius: 999px;
+                transition: 0.2s;
+            }
+
+            .ngSlider::before {
+                content: "";
+                position: absolute;
+                width: 14px;
+                height: 14px;
+                left: 2px;
+                top: 2px;
+                background: #fff;
+                border-radius: 50%;
+                transition: 0.2s;
+            }
+
+            .ngSwitch input:checked+.ngSlider {
+                background: var(--switch-bg);
+                border-color: var(--switch-bg);
+            }
+
+            .ngSwitch input:checked+.ngSlider::before {
+                transform: translateX(18px);
+                background: var(--switch-knob);
+            }
+
+            /* Settings & Theme Packs */
+            .settings-page {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            .settings-page>h2 {
+                font-size: 32px;
+                margin-bottom: 25px;
+                color: var(--accent-text);
+            }
+
+            .settings-section {
+                background: var(--bg-surface-alt);
+                border: 2px solid var(--border-color);
+                border-radius: 16px;
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .settings-section h3 {
+                margin-top: 0;
+                margin-bottom: 15px;
+                color: var(--accent-text);
+            }
+
+            .settings-section .standard,
+            .settings-section .danger {
+                margin: 5px;
+            }
+
+            .settings-section .ngToggleWrap {
+                margin: 10px 5px;
+            }
+
+            .themepack-card {
+                background: var(--bg-surface);
+                border: 2px solid #383838;
+                border-radius: 14px;
+                padding: 15px;
+                margin: 12px 0;
+            }
+
+            .themepack-card h4 {
+                margin: 0 0 8px;
+                font-size: 18px;
+            }
+
+            .themepack-card p {
+                margin: 6px 0;
+                color: #ccc;
+            }
+
+            .themepack-card .pack-status {
+                font-weight: 800;
+                color: var(--accent-text);
+            }
+
+            .themepack-card button:disabled {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+
+            #themeCodeInput {
+                box-sizing: border-box;
+                width: 100%;
+                padding: 12px;
+                margin: 8px 0;
+                border: 2px solid #444;
+                border-radius: 10px;
+                background: #171717;
+                color: #fff;
+                font: inherit;
+            }
+
+            /* Footer */
+            .copyright-footer {
+                text-align: center;
+                padding: 30px 15px 40px;
+                margin-top: 20px;
+                font-size: 9px;
+                color: var(--text-subtle);
+                border-top: 1px solid var(--border-color);
+            }
+
+            .copyright-footer a {
+                color: var(--accent-text);
+                text-decoration: none;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .copyright-footer a:hover {
+                text-decoration: underline;
+            }
+
+            /* Download Page */
+            .download-page {
+                display: flex;
+                justify-content: center;
+                padding: 40px 20px;
+            }
+
+            .download-card {
+                max-width: 600px;
+                width: 100%;
+                text-align: center;
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 20px;
+                padding: 25px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .download-logo {
+                width: 575px;
+                max-width: 100%;
+                height: auto;
+                object-fit: contain;
+                margin-bottom: 15px;
+            }
+
+            .download-card h2 {
+                font-size: 32px;
+                margin-bottom: 10px;
+            }
+
+            .download-card p {
+                opacity: 0.85;
+                font-size: 17px;
+            }
+
+            .download-info {
+                margin: 25px 0;
+                display: grid;
+                gap: 12px;
+            }
+
+            .download-info div {
+                background: rgba(255, 255, 255, 0.06);
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .download-info strong {
+                display: block;
+                color: var(--accent-text);
+                font-size: 18px;
+            }
+
+            .download-info span {
+                opacity: 0.8;
+            }
+
+            .download-button {
+                width: 100%;
+                padding: 16px;
+                margin: 10px 0;
+                border-radius: 12px;
+                border: none;
+                background: #ff4d00;
+                color: white;
+                font-size: 18px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: 0.2s;
+            }
+
+            .download-button:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.1);
+            }
+
+            .toc-link {
+                color: var(--accent-text);
+                cursor: pointer;
+                text-decoration: none;
+                font-weight: bold;
+                transition: 0.2s;
+            }
+
+            .toc-link:hover {
+                text-decoration: underline;
+            }
+
+            /* Terms Modal (TOC) */
             #tocModal {
-                padding: 9px;
+                position: fixed;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 18px;
+                box-sizing: border-box;
+                background: rgba(0, 0, 0, 0.82);
+                backdrop-filter: blur(7px);
+                -webkit-backdrop-filter: blur(7px);
+                z-index: 100000;
+                width: 100vw;
+                height: 100dvh;
+                margin: 0;
             }
 
             #tocModal .modal {
-                max-height: 94vh;
+                width: min(760px, 100%);
+                max-width: 760px;
+                max-height: 90vh;
+                margin: auto;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                flex: 0 1 760px;
+                overflow: hidden;
+                background: #151515;
+                color: #fff;
+                border: 1px solid #333;
+                border-top: 4px solid #ff4d00;
+                border-radius: 18px;
+                box-shadow: 0 20px 80px #000b;
+                box-sizing: border-box;
+                position: relative;
             }
 
-            .toc-header,
+            .toc-header {
+                flex: 0 0 auto;
+                padding: 22px 25px 15px;
+                border-bottom: 1px solid #303030;
+            }
+
+            .toc-header h2 {
+                margin: 0 0 7px;
+                font-size: 23px;
+                font-weight: 800;
+            }
+
+            .toc-description {
+                color: #aaa;
+                font-size: 13px;
+                line-height: 1.6;
+                margin: 0;
+            }
+
+            .toc-version {
+                display: inline-block;
+                margin-top: 12px;
+                padding: 5px 9px;
+                background: #292929;
+                border: 1px solid #444;
+                border-radius: 7px;
+                color: #ff7138;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.5px;
+            }
+
+            .toc-version:empty {
+                display: none;
+            }
+
             .toc-content {
-                padding: 17px;
+                padding: 22px 25px;
+                overflow-y: auto;
+                overflow-x: hidden;
+                flex: 1 1 auto;
+                min-height: 0;
+                line-height: 1.7;
+                overscroll-behavior: contain;
+            }
+
+            .toc-content h2,
+            .toc-content h3 {
+                color: #fff;
+                font-weight: 800;
+            }
+
+            .toc-content h3 {
+                margin-top: 25px;
+                padding-bottom: 7px;
+                border-bottom: 1px solid #333;
+            }
+
+            .toc-content p,
+            .toc-content li {
+                color: #ccc;
+                font-size: 14px;
+            }
+
+            .toc-content strong,
+            .toc-content b {
+                color: #fff;
+            }
+
+            .toc-content a {
+                color: #ff7138;
+                text-decoration: underline;
+                text-decoration-color: #ff713866;
+                text-underline-offset: 3px;
+            }
+
+            .toc-content a:hover {
+                color: #ff9a70;
             }
 
             .toc-footer {
-                padding: 14px 17px;
+                flex: 0 0 auto;
+                padding: 17px 22px;
+                border-top: 1px solid #303030;
+                background: #191919;
+            }
+
+            .toc-agreement {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                color: #bbb;
+                font-size: 12px;
+                line-height: 1.5;
+                margin-bottom: 15px;
+            }
+
+            .toc-agreement label {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                cursor: pointer;
+            }
+
+            .toc-agreement input {
+                margin-top: 3px;
+                accent-color: #ff4d00;
+                flex-shrink: 0;
+                cursor: pointer;
             }
 
             .toc-actions {
-                flex-direction: column;
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
             }
 
-            .toc-actions button {
+            #tocModal .modal button,
+            .toc-actions button,
+            .toc-close {
+                padding: 10px 16px;
+                border-radius: 10px;
+                font-family: "Commissioner", sans-serif;
+                font-size: 13px;
+                font-weight: 700;
+                color: #fff;
+                border: 1px solid #ff4d00;
+                cursor: pointer;
+                transition: background 0.2s, border-color 0.2s, transform 0.2s, filter 0.2s;
+            }
+
+            #tocModal .modal button:hover {
+                filter: brightness(1.12);
+            }
+
+            .toc-accept {
+                background: #ff4d00;
+                border: 2px solid #ff4d00;
+            }
+
+            .toc-accept:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+
+            .toc-accept:not(:disabled):hover {
+                background: #e84400;
+                border-color: #e84400;
+                transform: translateY(-1px);
+            }
+
+            .toc-decline,
+            .toc-close {
+                background: #292929;
+                border: 2px solid #444;
+            }
+
+            .toc-close {
+                display: block;
+                margin-left: auto;
+            }
+
+            .toc-decline:hover,
+            .toc-close:hover {
+                background: #383838;
+                border-color: #666;
+            }
+
+            .toc-decline-confirm {
+                display: block;
+                padding: 15px;
+                margin-top: 15px;
+                border: 1px solid #733;
+                background: #281717;
+                border-radius: 12px;
+            }
+
+            .toc-decline-confirm p {
+                color: #ddd;
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            /* Preset Modal */
+            #presetModal {
+                position: fixed;
+                inset: 0;
+                background: #000b;
+                display: none;
+                z-index: 11000;
+            }
+
+            .presetBox {
+                background: #111;
+                margin: 5% auto;
+                padding: 20px;
+                width: 400px;
+                border-radius: 16px;
+            }
+
+            .presetBox input {
                 width: 100%;
-            }
-        }
-
-
-
-        #presetModal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000b;
-            display: none;
-            z-index: 11000;
-        }
-
-        .presetBox {
-            background: #111;
-            margin: 5% auto;
-            padding: 20px;
-            width: 400px;
-            border-radius: 16px;
-        }
-
-        .presetBox input {
-            width: 100%;
-            margin: 6px 0;
-            padding: 10px;
-            border-radius: 10px;
-            border: 2px solid #222;
-            background: #222;
-            color: #fff;
-        }
-
-        .presetBox input {
-            box-sizing: border-box;
-        }
-
-        .presetBox button {
-            background: #ff4d00;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            margin: 10px;
-            cursor: pointer;
-        }
-
-        .presetBox label {
-            background: #ff4d00;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 20px;
-            margin: 10px;
-            cursor: pointer;
-            color: black;
-        }
-
-        .favicon-upload-label {
-            display: inline-block;
-            background: #222222;
-            color: #fff;
-            border: 2px solid #ff4d00;
-            padding: 12px;
-            border-radius: 12px;
-            margin: 10px;
-            cursor: pointer;
-            font: inherit;
-            text-align: center;
-        }
-
-        .favicon-upload-label:hover {
-            background: #ff4d00;
-            color: #111;
-        }
-
-        ::-webkit-scrollbar {
-            width: 10px;
-            height: 10px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #111;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #ff4d00, #ff8a00);
-            border-radius: 10px;
-            border: 2px solid #111;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #ff8a00, #ff4d00);
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: #111;
-        }
-
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #ff4d00 #111;
-        }
-
-        .download-page {
-            display: flex;
-            justify-content: center;
-            padding: 40px 20px;
-        }
-
-        .download-card {
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-            border: 1px solid rgba(255, 255, 255, .1);
-        }
-
-        .download-logo {
-            width: 575px;
-            height: auto;
-            object-fit: contain;
-            margin-bottom: 15px;
-        }
-
-        .download-card h2 {
-            font-size: 32px;
-            margin-bottom: 10px;
-        }
-
-        .download-card p {
-            opacity: .85;
-            font-size: 17px;
-        }
-
-        .download-info {
-            margin: 25px 0;
-            display: grid;
-            gap: 12px;
-        }
-
-        .download-info div {
-            background: rgba(255, 255, 255, .06);
-            padding: 15px;
-            border-radius: 12px;
-        }
-
-        .download-info strong {
-            display: block;
-            color: #ff4d00;
-            font-size: 18px;
-        }
-
-        .download-info span {
-            opacity: .8;
-        }
-
-        .download-button {
-            width: 100%;
-            padding: 16px;
-            margin: 10px 0;
-            border-radius: 12px;
-            border: none;
-            background: #ff4d00;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: .2s;
-        }
-
-        .download-button:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.1);
-        }
-
-        .toc-link {
-            color: #ff4d00;
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: bold;
-            transition: .2s;
-        }
-
-        .toc-link:hover {
-            text-decoration: underline;
-        }
-
-        #adminLoginModal {
-            position: fixed;
-            inset: 0;
-            background: #000b;
-            display: none;
-            z-index: 12000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .adminLoginBox {
-            width: 400px;
-            max-width: calc(100% - 40px);
-            box-sizing: border-box;
-            background: #111;
-            border: 2px solid #ff4d00;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 15px 50px #000;
-        }
-
-        .adminLoginBox h2 {
-            margin-top: 0;
-            margin-bottom: 20px;
-        }
-
-        .adminLoginBox input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 14px;
-            margin-bottom: 10px;
-            background: #222;
-            color: #fff;
-            border: 2px solid #222;
-            border-radius: 12px;
-            font-family: "Commissioner", sans-serif;
-        }
-
-        .adminLoginBox input:focus {
-            outline: none;
-            border-color: #ff4d00;
-        }
-
-        .adminLoginBox button {
-            background: #ff4d00;
-            color: #fff;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 20px;
-            margin: 5px;
-            cursor: pointer;
-            font-family: "Commissioner", sans-serif;
-            font-weight: bold;
-        }
-
-        .adminLoginBox button:hover {
-            filter: brightness(1.1);
-        }
-
-        .adminLoginBox .adminCancel {
-            background: #222;
-        }
-
-        #adminLoginStatus {
-            min-height: 20px;
-            margin-bottom: 10px;
-            color: #fff;
-        }
-
-        #noticeContainer {
-            position: fixed;
-            top: 95px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 20000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            pointer-events: none;
-        }
-
-        .ngNotice {
-            width: 360px;
-            max-width: calc(100vw - 30px);
-            box-sizing: border-box;
-            background: #222;
-            color: #fff;
-            border: 2px solid;
-            border-radius: 14px;
-            padding: 13px 35px 17px 16px;
-            font-family: "Commissioner", sans-serif;
-            font-weight: 600;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 30px #0008;
-            animation: ngNoticeIn .35s ease forwards;
-            pointer-events: auto;
-        }
-
-        .ngNotice.success {
-            border-color: #22c55e;
-        }
-
-        .ngNotice.warning {
-            border-color: #ff8a00;
-        }
-
-        .ngNotice.alert {
-            border-color: #ff3333;
-        }
-
-        .ngNoticeContent {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .ngNoticeIcon {
-            font-size: 18px;
-            flex-shrink: 0;
-        }
-
-        .ngNotice.success .ngNoticeIcon {
-            color: #22c55e;
-        }
-
-        .ngNotice.warning .ngNoticeIcon {
-            color: #ff8a00;
-        }
-
-        .ngNotice.alert .ngNoticeIcon {
-            color: #ff3333;
-        }
-
-        .ngNoticeBar {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            height: 4px;
-            width: 100%;
-            transform-origin: left;
-            animation: ngNoticeDecay 3s linear forwards;
-        }
-
-        .ngNotice.success .ngNoticeBar {
-            background: #22c55e;
-        }
-
-        .ngNotice.warning .ngNoticeBar {
-            background: #ff8a00;
-        }
-
-        .ngNotice.alert .ngNoticeBar {
-            background: #ff3333;
-        }
-
-        .ngNotice.closing {
-            animation: ngNoticeOut .35s ease forwards;
-        }
-
-        @keyframes ngNoticeIn {
-            from {
-                transform: translateY(-40px);
-                opacity: 0;
+                margin: 6px 0;
+                padding: 10px;
+                border-radius: 10px;
+                border: 2px solid #222;
+                background: #222;
+                color: #fff;
+                box-sizing: border-box;
             }
 
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes ngNoticeOut {
-            from {
-                transform: translateY(0);
-                opacity: 1;
-            }
-
-            to {
-                transform: translateY(-50px);
-                opacity: 0;
-            }
-        }
-
-        @keyframes ngNoticeDecay {
-            from {
-                transform: scaleX(1);
+            .presetBox button {
+                background: #ff4d00;
+                color: #fff;
+                border: 1px solid #ff4d00;
+                padding: 10px 16px;
+                border-radius: 10px;
+                margin: 10px;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 700;
+                cursor: pointer;
             }
 
-            to {
-                transform: scaleX(0);
+            .presetBox button:hover {
+                filter: brightness(1.12);
             }
-        }
 
-        .ngConfirm {
-            width: 360px;
-            max-width: calc(100vw - 30px);
-            box-sizing: border-box;
-            background: #222;
-            color: #fff;
-            border: 2px solid #ff4d00;
-            border-radius: 14px;
-            padding: 16px;
-            font-family: "Commissioner", sans-serif;
-            box-shadow: 0 10px 30px #0008;
-            pointer-events: auto;
-            animation: ngNoticeIn .35s ease forwards;
-        }
-
-        .ngConfirmTitle {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 14px;
-        }
-
-        .ngConfirmButtons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 8px;
-        }
-
-        .ngConfirm button {
-            border: none;
-            border-radius: 10px;
-            padding: 9px 16px;
-            cursor: pointer;
-            font-family: "Commissioner", sans-serif;
-            font-weight: 700;
-        }
-
-        .ngConfirmYes {
-            background: #ff4d00;
-            color: #fff;
-        }
-
-        .ngConfirmNo {
-            background: #333;
-            color: #fff;
-        }
-
-        .ngConfirm button:hover {
-            filter: brightness(1.15);
-        }
-
-        .ngNoticeClose {
-            position: absolute;
-            top: 5px;
-            right: 7px;
-            background: none;
-            border: none;
-            color: #888;
-            font-size: 20px;
-            line-height: 1;
-            padding: 2px 5px;
-            cursor: pointer;
-            font-family: Arial, sans-serif;
-        }
-
-        .ngNoticeClose:hover {
-            color: #fff;
-        }
-
-        .game-btn.top-game,
-        body.theme-dark .game-btn.top-game,
-        body.theme-light .game-btn.top-game,
-        body.theme-party .game-btn.top-game {
-            border: 2px solid gold !important;
-        }
-
-        .game-btn.top-game:hover,
-        body.theme-dark .game-btn.top-game:hover {
-            background: #333 !important;
-        }
-
-        body.theme-light .game-btn.top-game:hover {
-            background: #e4e4e4 !important;
-        }
-
-        body.theme-party .game-btn.top-game:hover {
-            background: #7b2cbf !important;
-        }
-
-
-        #topbarRight {
-            margin-left: auto;
-            margin-right: 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        #adminIndicator {
-            display: none;
-            color: #fff;
-            font-family: "Commissioner", sans-serif;
-            font-weight: 700;
-            -webkit-text-stroke: 7.5px black;
-            paint-order: stroke fill;
-            white-space: nowrap;
-        }
-
-        #activeUsersBadge {
-            background: #222;
-            color: #fff;
-            padding: 6px 12px;
-            border-radius: 14px;
-            font-family: "Commissioner", sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        #activeUsersBadge::first-letter {
-            color: #22c55e;
-        }
-
-        body.theme-light #activeUsersBadge {
-            background: #fff;
-            color: #171717;
-            border: 1px solid #ccc;
-        }
-
-        body.theme-party #activeUsersBadge {
-            background: #29113e;
-            border: 1px solid #b388ff;
-        }
-
-
-        .no-transition+.ngSlider {
-            transition: none !important;
-        }
-
-        .no-transition+.ngSlider::before {
-            transition: none !important;
-        }
-
-        .password-wrap {
-            position: relative;
-            width: 100%;
-            margin-bottom: 10px;
-        }
-
-        .password-wrap input {
-            width: 100%;
-            padding-right: 75px;
-            margin-bottom: 0;
-        }
-
-        #showPasswordBtn {
-            position: absolute;
-            right: 6px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: transparent;
-            color: #aaa;
-            border: none;
-            padding: 6px 8px;
-            margin: 0;
-            cursor: pointer;
-            font-family: "Commissioner", sans-serif;
-            font-weight: 600;
-        }
-
-        #showPasswordBtn:hover {
-            color: #fff;
-            filter: none;
-        }
-
-        .searchBox {
-            position: relative;
-            width: 100%;
-        }
-
-        #search {
-            padding-right: 45px;
-        }
-
-        #clearSearch {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 32px;
-            height: 32px;
-            border: none;
-            border-radius: 50%;
-            background: #333;
-            color: #fff;
-            font-size: 22px;
-            line-height: 1;
-            cursor: pointer;
-            display: none;
-        }
-
-        #clearSearch:hover {
-            background: #ff4d00;
-        }
-
-        .noResults {
-            text-align: center;
-            padding: 50px 20px;
-            color: #888;
-        }
-
-        .noResults h2 {
-            color: #fff;
-        }
-
-        #loadingScreen {
-            position: fixed;
-            inset: 0;
-            z-index: 50000;
-            background: #111;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        #loadingScreen img {
-            width: min(400px, 70vw);
-            height: auto;
-            margin-bottom: 20px;
-        }
-
-        #loadingScreen h1 {
-            margin: 0;
-            font-family: "Shrikhand", sans-serif;
-        }
-
-        #loadingScreen p {
-            color: #aaa;
-        }
-
-        #loadingScreen.hidden {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .3s ease;
-        }
-
-        .settings-page {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .settings-page>h2 {
-            font-size: 32px;
-            margin-bottom: 25px;
-        }
-
-        .settings-section {
-            background: #1a1a1a;
-            border: 2px solid #222;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .settings-section h3 {
-            margin-top: 0;
-            margin-bottom: 15px;
-            color: #ff4d00;
-        }
-
-        .settings-section .standard,
-        .settings-section .danger {
-            margin: 5px;
-        }
-
-        .settings-section .ngToggleWrap {
-            margin: 10px 5px;
-        }
-
-
-        .ngNotice.fatal {
-            border-color: #62000B;
-            color: #ffffff;
-        }
-
-        .ngNotice.fatal .ngNoticeIcon {
-            color: #62000B;
-        }
-
-        .ngNotice.fatal .ngNoticeBar {
-            background: #62000B;
-        }
-
-
-        #adminPanelModal {
-            position: fixed;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            box-sizing: border-box;
-            background: #000c;
-            z-index: 15000;
-        }
-
-        .adminPanelBox {
-            width: 600px;
-            max-width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-sizing: border-box;
-            padding: 24px;
-            background: #111;
-            color: #fff;
-            border: 2px solid #ff4d00;
-            border-radius: 18px;
-            box-shadow: 0 20px 60px #000b;
-            font-family: "Commissioner", sans-serif;
-        }
-
-        .adminPanelHeader {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
-        .adminPanelHeader h2 {
-            margin: 0;
-            font-family: "Shrikhand", sans-serif;
-            font-weight: normal;
-        }
-
-        .adminPanelHeader p {
-            margin: 6px 0 0;
-            color: #aaa;
-        }
-
-        .adminPanelClose {
-            background: #222;
-            border: 1px solid #444;
-            border-radius: 10px;
-            color: #fff;
-            padding: 9px 12px;
-            cursor: pointer;
-        }
-
-        .adminPanelClose:hover {
-            background: #ff4d00;
-        }
-
-        .adminPanelStatus {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #222;
-            border: 1px solid #333;
-            border-radius: 12px;
-            padding: 13px;
-            margin-bottom: 20px;
-        }
-
-        .adminStatusDot {
-            width: 10px;
-            height: 10px;
-            flex-shrink: 0;
-            background: #22c55e;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #22c55e66;
-        }
-
-        .adminPanelGrid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .adminPanelCard {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
-            min-width: 0;
-            padding: 18px;
-            background: #222;
-            color: #fff;
-            border: 1px solid #333;
-            border-radius: 14px;
-            text-align: left;
-            cursor: pointer;
-            font-family: "Commissioner", sans-serif;
-            transition: .2s;
-        }
-
-        .adminPanelCard:hover {
-            background: #2c1b14;
-            border-color: #ff4d00;
-            transform: translateY(-2px);
-        }
-
-        .adminPanelIcon {
-            color: #ff4d00;
-            font-size: 25px;
-        }
-
-        .adminPanelCard strong {
-            font-size: 15px;
-        }
-
-        .adminPanelCard small {
-            color: #aaa;
-            font-size: 12px;
-        }
-
-        .adminPanelFooter {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 22px;
-        }
-
-        .adminToolSection {
-            background: #191919;
-            border: 1px solid #333;
-            border-radius: 13px;
-            padding: 15px;
-            margin: 12px 0;
-        }
-
-        .adminToolSection h3 {
-            margin: 0 0 12px;
-            color: #ff6a2a;
-            font-size: 16px;
-        }
-
-        .adminToolStats {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .adminToolStat {
-            min-width: 0;
-            padding: 10px;
-            border-radius: 9px;
-            background: #242424;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .adminToolStat span,
-        .adminToolHint {
-            color: #aaa;
-            font-size: 12px;
-        }
-
-        .adminToolStat strong {
-            font-size: 22px;
-        }
-
-        .adminToolRow {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .adminToolWrap {
-            flex-wrap: wrap;
-        }
-
-        .adminToolRow input {
-            flex: 1;
-            min-width: 120px;
-            box-sizing: border-box;
-            padding: 10px 12px;
-            border: 1px solid #444;
-            border-radius: 9px;
-            background: #222;
-            color: #fff;
-            font: inherit;
-        }
-
-        .adminToolGameResults {
-            margin-top: 10px;
-            max-height: 190px;
-            overflow: auto;
-        }
-
-        .adminToolGameRow {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 7px 0;
-            border-bottom: 1px solid #2b2b2b;
-        }
-
-        .adminToolGameName {
-            min-width: 0;
-            overflow-wrap: anywhere;
-            color: #eee;
-            font-size: 13px;
-        }
-
-        .adminToolStatusLine {
-            margin: 10px 0 0;
-            color: #aaa;
-            font-size: 13px;
-        }
-
-        .adminToolStatusLine strong {
-            color: #fff;
-        }
-
-        .adminToolHint {
-            margin: 0 0 10px;
-        }
-
-        @media (max-width: 520px) {
-            .adminToolStats {
+            .presetBox label {
+                background: #ff4d00;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 20px;
+                margin: 10px;
+                cursor: pointer;
+                color: black;
+            }
+
+            .favicon-upload-label {
+                display: inline-block;
+                background: #222;
+                color: #fff;
+                border: 2px solid #ff4d00;
+                padding: 12px;
+                border-radius: 12px;
+                margin: 10px;
+                cursor: pointer;
+                font: inherit;
+                text-align: center;
+            }
+
+            .favicon-upload-label:hover {
+                background: #ff4d00;
+                color: #111;
+            }
+
+            /* Admin Login & Panel Modals */
+            #adminLoginModal {
+                position: fixed;
+                inset: 0;
+                background: #000b;
+                display: none;
+                z-index: 12000;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .adminLoginBox {
+                width: 400px;
+                max-width: calc(100% - 40px);
+                box-sizing: border-box;
+                background: #111;
+                border: 2px solid #ff4d00;
+                border-radius: 16px;
+                padding: 25px;
+                box-shadow: 0 15px 50px #000;
+            }
+
+            .adminLoginBox h2 {
+                margin-top: 0;
+                margin-bottom: 20px;
+            }
+
+            .adminLoginBox input {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 14px;
+                margin-bottom: 10px;
+                background: #222;
+                color: #fff;
+                border: 2px solid #222;
+                border-radius: 12px;
+                font-family: "Commissioner", sans-serif;
+            }
+
+            .adminLoginBox input:focus {
+                outline: none;
+                border-color: #ff4d00;
+            }
+
+            .adminLoginBox button {
+                background: #ff4d00;
+                color: #fff;
+                border: none;
+                border-radius: 12px;
+                padding: 12px 20px;
+                margin: 5px;
+                cursor: pointer;
+                font-family: "Commissioner", sans-serif;
+                font-weight: bold;
+            }
+
+            .adminLoginBox button:hover {
+                filter: brightness(1.1);
+            }
+
+            .adminLoginBox .adminCancel {
+                background: #222;
+            }
+
+            #adminLoginStatus {
+                min-height: 20px;
+                margin-bottom: 10px;
+                color: #fff;
+            }
+
+            .password-wrap {
+                position: relative;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .password-wrap input {
+                width: 100%;
+                padding-right: 75px;
+                margin-bottom: 0;
+            }
+
+            #showPasswordBtn {
+                position: absolute;
+                right: 6px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: transparent;
+                color: #aaa;
+                border: none;
+                padding: 6px 8px;
+                margin: 0;
+                cursor: pointer;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 600;
+            }
+
+            #showPasswordBtn:hover {
+                color: #fff;
+                filter: none;
+            }
+
+            #adminPanelModal {
+                position: fixed;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                box-sizing: border-box;
+                background: #000c;
+                z-index: 15000;
+            }
+
+            .adminPanelBox {
+                width: 600px;
+                max-width: 100%;
+                max-height: 90vh;
+                overflow-y: auto;
+                box-sizing: border-box;
+                padding: 24px;
+                background: #111;
+                color: #fff;
+                border: 2px solid #ff4d00;
+                border-radius: 18px;
+                box-shadow: 0 20px 60px #000b;
+                font-family: "Commissioner", sans-serif;
+            }
+
+            .adminPanelHeader {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+
+            .adminPanelHeader h2 {
+                margin: 0;
+                font-family: "Shrikhand", sans-serif;
+                font-weight: normal;
+            }
+
+            .adminPanelHeader p {
+                margin: 6px 0 0;
+                color: #aaa;
+            }
+
+            .adminPanelClose {
+                background: #222;
+                border: 1px solid #444;
+                border-radius: 10px;
+                color: #fff;
+                padding: 9px 12px;
+                cursor: pointer;
+            }
+
+            .adminPanelClose:hover {
+                background: #ff4d00;
+            }
+
+            .adminPanelStatus {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: #222;
+                border: 1px solid #333;
+                border-radius: 12px;
+                padding: 13px;
+                margin-bottom: 20px;
+            }
+
+            .adminStatusDot {
+                width: 10px;
+                height: 10px;
+                flex-shrink: 0;
+                background: #22c55e;
+                border-radius: 50%;
+                box-shadow: 0 0 10px #22c55e66;
+            }
+
+            .adminPanelGrid {
+                display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .adminPanelCard {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                min-width: 0;
+                padding: 18px;
+                background: #222;
+                color: #fff;
+                border: 1px solid #333;
+                border-radius: 14px;
+                text-align: left;
+                cursor: pointer;
+                font-family: "Commissioner", sans-serif;
+                transition: 0.2s;
+            }
+
+            .adminPanelCard:hover {
+                background: #2c1b14;
+                border-color: #ff4d00;
+                transform: translateY(-2px);
+            }
+
+            .adminPanelIcon {
+                color: var(--accent-text);
+                font-size: 25px;
+            }
+
+            .adminPanelCard strong {
+                font-size: 15px;
+            }
+
+            .adminPanelCard small {
+                color: #aaa;
+                font-size: 12px;
+            }
+
+            .adminPanelFooter {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 22px;
+            }
+
+            .adminToolSection {
+                background: #191919;
+                border: 1px solid #333;
+                border-radius: 13px;
+                padding: 15px;
+                margin: 12px 0;
+            }
+
+            .adminToolSection h3 {
+                margin: 0 0 12px;
+                color: var(--accent-text);
+                font-size: 16px;
+            }
+
+            .adminToolStats {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .adminToolStat {
+                min-width: 0;
+                padding: 10px;
+                border-radius: 9px;
+                background: #242424;
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .adminToolStat span,
+            .adminToolHint {
+                color: #aaa;
+                font-size: 12px;
+            }
+
+            .adminToolStat strong {
+                font-size: 22px;
             }
 
             .adminToolRow {
-                align-items: stretch;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .adminToolWrap {
                 flex-wrap: wrap;
             }
 
             .adminToolRow input {
-                flex-basis: 100%;
+                flex: 1;
+                min-width: 120px;
+                box-sizing: border-box;
+                padding: 10px 12px;
+                border: 1px solid #444;
+                border-radius: 9px;
+                background: #222;
+                color: #fff;
+                font: inherit;
             }
-        }
 
-        @media (max-width: 450px) {
-            .adminPanelBox {
+            .adminToolGameResults {
+                margin-top: 10px;
+                max-height: 190px;
+                overflow: auto;
+            }
+
+            .adminToolGameRow {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 7px 0;
+                border-bottom: 1px solid #2b2b2b;
+            }
+
+            .adminToolGameName {
+                min-width: 0;
+                overflow-wrap: anywhere;
+                color: #eee;
+                font-size: 13px;
+            }
+
+            .adminToolStatusLine {
+                margin: 10px 0 0;
+                color: #aaa;
+                font-size: 13px;
+            }
+
+            .adminToolStatusLine strong {
+                color: #fff;
+            }
+
+            .adminToolHint {
+                margin: 0 0 10px;
+            }
+
+            /* Notices & Toasts */
+            #noticeContainer {
+                position: fixed;
+                top: 95px;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 20000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                pointer-events: none;
+            }
+
+            .ngNotice {
+                width: 360px;
+                max-width: calc(100vw - 30px);
+                box-sizing: border-box;
+                background: #222;
+                color: #fff;
+                border: 2px solid;
+                border-radius: 14px;
+                padding: 13px 35px 17px 16px;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 600;
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 10px 30px #0008;
+                animation: ngNoticeIn 0.35s ease forwards;
+                pointer-events: auto;
+            }
+
+            .ngNotice.success {
+                border-color: #22c55e;
+            }
+
+            .ngNotice.warning {
+                border-color: #ff8a00;
+            }
+
+            .ngNotice.alert {
+                border-color: #ff3333;
+            }
+
+            .ngNotice.fatal {
+                border-color: #62000b;
+                color: #fff;
+            }
+
+            .ngNoticeContent {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .ngNoticeIcon {
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .ngNotice.success .ngNoticeIcon {
+                color: #22c55e;
+            }
+
+            .ngNotice.warning .ngNoticeIcon {
+                color: #ff8a00;
+            }
+
+            .ngNotice.alert .ngNoticeIcon {
+                color: #ff3333;
+            }
+
+            .ngNotice.fatal .ngNoticeIcon {
+                color: #62000b;
+            }
+
+            .ngNoticeBar {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                height: 4px;
+                width: 100%;
+                transform-origin: left;
+                animation: ngNoticeDecay 3s linear forwards;
+            }
+
+            .ngNotice.success .ngNoticeBar {
+                background: #22c55e;
+            }
+
+            .ngNotice.warning .ngNoticeBar {
+                background: #ff8a00;
+            }
+
+            .ngNotice.alert .ngNoticeBar {
+                background: #ff3333;
+            }
+
+            .ngNotice.fatal .ngNoticeBar {
+                background: #62000b;
+            }
+
+            .ngNotice.closing {
+                animation: ngNoticeOut 0.35s ease forwards;
+            }
+
+            .ngNoticeClose {
+                position: absolute;
+                top: 5px;
+                right: 7px;
+                background: none;
+                border: none;
+                color: #888;
+                font-size: 20px;
+                line-height: 1;
+                padding: 2px 5px;
+                cursor: pointer;
+                font-family: Arial, sans-serif;
+            }
+
+            .ngNoticeClose:hover {
+                color: #fff;
+            }
+
+            .ngConfirm {
+                width: 360px;
+                max-width: calc(100vw - 30px);
+                box-sizing: border-box;
+                background: #222;
+                color: #fff;
+                border: 2px solid #ff4d00;
+                border-radius: 14px;
                 padding: 16px;
+                font-family: "Commissioner", sans-serif;
+                box-shadow: 0 10px 30px #0008;
+                pointer-events: auto;
+                animation: ngNoticeIn 0.35s ease forwards;
             }
 
-            .adminPanelGrid {
-                grid-template-columns: 1fr;
+            .ngConfirmTitle {
+                font-size: 17px;
+                font-weight: 700;
+                margin-bottom: 14px;
+            }
+
+            .ngConfirmButtons {
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+            }
+
+            .ngConfirm button {
+                border: none;
+                border-radius: 10px;
+                padding: 9px 16px;
+                cursor: pointer;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 700;
+            }
+
+            .ngConfirmYes {
+                background: #ff4d00;
+                color: #fff;
+            }
+
+            .ngConfirmNo {
+                background: #333;
+                color: #fff;
+            }
+
+            .ngConfirm button:hover {
+                filter: brightness(1.15);
+            }
+
+            /* Loading & Floating Layers */
+            #loadingScreen {
+                position: fixed;
+                inset: 0;
+                z-index: 50000;
+                background: #111;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+
+            #loadingScreen img {
+                width: min(400px, 70vw);
+                height: auto;
+                margin-bottom: 20px;
+            }
+
+            #loadingScreen h1 {
+                margin: 0;
+                font-family: "Shrikhand", sans-serif;
+            }
+
+            #loadingScreen p {
+                color: #aaa;
+            }
+
+            #loadingScreen.hidden {
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+
+            #partyFireworksCanvas {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 2147483647;
+                display: block;
+                visibility: visible;
+                opacity: 1;
+            }
+
+            #starlightCanvas {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 0;
+                display: none;
+            }
+
+
+            #partyStarsLayer {
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 9998;
+                overflow: hidden;
+            }
+
+            #partyStarsLayer .party-star {
+                position: absolute;
+                line-height: 1;
+                user-select: none;
+                font-weight: 400;
+                text-shadow: 0 0 5px rgba(255, 255, 255, 0.25);
+            }
+
+            #partyFireworkFrequency {
+                display: block;
+                position: relative;
+                z-index: 10;
+                pointer-events: auto;
+                touch-action: none;
+                cursor: grab;
+                user-select: none;
+            }
+
+            #partyFireworkFrequency:active {
+                cursor: grabbing;
+            }
+
+            #themepackNewBubble {
+                position: fixed;
+                z-index: 10001;
+                display: none;
+                padding: 10px 15px;
+                border-radius: 16px;
+                background: #ff4d00;
+                color: #fff;
+                font: 700 14px Commissioner, sans-serif;
+                box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
+                white-space: nowrap;
+                pointer-events: none;
+                animation: themepackBubbleFloat 1.2s ease-in-out infinite;
+            }
+
+            #themepackNewBubble::before {
+                content: "";
+                position: absolute;
+                left: var(--bubble-arrow-left, 50%);
+                top: -9px;
+                transform: translateX(-50%);
+                border-left: 9px solid transparent;
+                border-right: 9px solid transparent;
+                border-bottom: 10px solid #ff4d00;
+            }
+
+            /* Keyframes & Responsive */
+            @keyframes ngNoticeIn {
+                from {
+                    transform: translateY(-40px);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            @keyframes ngNoticeOut {
+                from {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+
+                to {
+                    transform: translateY(-50px);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes ngNoticeDecay {
+                from {
+                    transform: scaleX(1);
+                }
+
+                to {
+                    transform: scaleX(0);
+                }
+            }
+
+            @keyframes themepackBubbleFloat {
+
+                0%,
+                100% {
+                    translate: 0 0;
+                }
+
+                50% {
+                    translate: 0 -7px;
+                }
+            }
+
+            @media (max-width: 600px) {
+                #tocModal {
+                    padding: 9px;
+                }
+
+                #tocModal .modal {
+                    max-height: 94vh;
+                }
+
+                .toc-header,
+                .toc-content {
+                    padding: 17px;
+                }
+
+                .toc-footer {
+                    padding: 14px 17px;
+                }
+
+                .toc-actions {
+                    flex-direction: column;
+                }
+
+                .toc-actions button {
+                    width: 100%;
+                }
+            }
+
+            @media (max-width: 520px) {
+                .adminToolStats {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .adminToolRow {
+                    align-items: stretch;
+                    flex-wrap: wrap;
+                }
+
+                .adminToolRow input {
+                    flex-basis: 100%;
+                }
+            }
+
+            @media (max-width: 450px) {
+                .adminPanelBox {
+                    padding: 16px;
+                }
+
+                .adminPanelGrid {
+                    grid-template-columns: 1fr;
+                }
             }
         }
 
-        .no-games a {
-            color: #ff4d00;
-            text-decoration: none;
-            font-weight: 700;
-        }
-
-        .no-games a:hover {
-            color: #ff6a2a;
-            text-decoration: none;
-        }
-
-        body.theme-dark {
-            background: #080808;
-            color: #f5f5f5;
-        }
-
-        body.theme-dark #topbar {
-            background: #171717;
-        }
-
-        body.theme-dark #ticker {
-            background: #292929;
-        }
-
-        body.theme-dark .tab {
-            background: #171717;
-            color: #f5f5f5;
-        }
-
-        body.theme-dark .tab:hover {
-            background: #333;
-        }
-
-        body.theme-dark #sidebar {
-            background: #080808;
-        }
-
-        body.theme-dark #searchWrap {
-            background: #080808;
-        }
-
-        body.theme-dark .game-btn {
-            background: #191919;
-            color: #f5f5f5;
-            border-color: #292929;
-        }
-
-        body.theme-dark .game-btn:hover {
-            background: #333;
-        }
-
-        body.theme-dark .rainbow-game,
-        body.theme-dark .rainbow-game.fav {
-            background: linear-gradient(#191919, #191919) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
-        }
-
-        body.theme-dark .rainbow-game:hover,
-        body.theme-dark .rainbow-game.fav:hover {
-            background: linear-gradient(#303030, #303030) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
-        }
-
-        body.theme-dark .settings-section {
-            background: #151515;
-            border-color: #292929;
-        }
-
-        body.theme-dark .standard,
-        body.theme-dark .ngToggleWrap {
-            background: #191919;
-            border-color: #444;
-        }
-
-        body.theme-dark .standard:hover,
-        body.theme-dark .ngToggleWrap:hover {
-            background: #333;
-        }
-
-        body.theme-dark #themeCodeInput {
-            background: #111;
-            color: #fff;
-            border-color: #444;
-        }
-
-        body.theme-light {
-            background: #fff;
-            color: #171717;
-        }
-
-        body.theme-light #topbar {
-            background: #eee;
-        }
-
-        body.theme-light #ticker {
-            background: #ddd;
-        }
-
-        body.theme-light .tab {
-            background: #eee;
-            color: #171717;
-            -webkit-text-stroke-color: #fff;
-        }
-
-        body.theme-light .tab:hover {
-            background: #ddd;
-        }
-
-        body.theme-light #sidebar,
-        body.theme-light #main,
-        body.theme-light #searchWrap {
-            background: #fff;
-        }
-
-        body.theme-light .game-btn {
-            background: #f3f3f3;
-            color: #171717;
-            border-color: #ddd;
-        }
-
-        body.theme-light .game-btn:hover {
-            background: #e4e4e4;
-        }
-
-        body.theme-light .rainbow-game,
-        body.theme-light .rainbow-game.fav {
-            background: linear-gradient(#f3f3f3, #f3f3f3) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
-        }
-
-        body.theme-light .rainbow-game:hover,
-        body.theme-light .rainbow-game.fav:hover {
-            background: linear-gradient(#e4e4e4, #e4e4e4) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
-        }
-
-        body.theme-light .settings-section {
-            background: #f7f7f7;
-            border-color: #ddd;
-        }
-
-        body.theme-light .settings-section h3 {
-            color: #b83a00;
-        }
-
-        body.theme-light .standard,
-        body.theme-light .ngToggleWrap,
-        body.theme-light #themeCodeInput {
-            background: #fff;
-            color: #171717;
-            border-color: #ccc;
-        }
-
-        body.theme-light .standard:hover,
-        body.theme-light .ngToggleWrap:hover {
-            background: #e5e5e5;
-        }
-
-        body.theme-light .noResults h2 {
-            color: #171717;
-        }
-
-        body.theme-light .themepack-card p {
-            color: #444;
-        }
-
-        body.theme-light .themepack-card {
-            background: #fff;
-            border-color: #ddd;
-        }
-
-        body.theme-party {
-            background: #170b27;
-            color: #fff;
-        }
-
-        body.theme-party #topbar {
-            background: #7b2cbf;
-        }
-
-        body.theme-party #ticker {
-            background: #9d4edd;
-        }
-
-        body.theme-party .tab {
-            background: #7b2cbf;
-        }
-
-        body.theme-party .tab:hover {
-            background: #5a189a;
-        }
-
-        body.theme-party #sidebar {
-            background: #170b27;
-        }
-
-        body.theme-party #searchWrap {
-            background: #170b27;
-        }
-
-        body.theme-party .game-btn {
-            background: #29113e;
-            color: #fff;
-            border-color: #5a189a;
-        }
-
-        body.theme-party .game-btn:hover {
-            background: #7b2cbf;
-        }
-
-        body.theme-party .rainbow-game,
-        body.theme-party .rainbow-game.fav {
-            background: linear-gradient(#29113e, #29113e) padding-box, linear-gradient(90deg, #ff70a6, #ff9770, #ffd670, #e9ff70, #70e4ff, #b388ff) border-box;
-        }
-
-        body.theme-party .rainbow-game:hover,
-        body.theme-party .rainbow-game.fav:hover {
-            background: linear-gradient(#7b2cbf, #7b2cbf) padding-box, linear-gradient(90deg, #ff70a6, #ff9770, #ffd670, #e9ff70, #70e4ff, #b388ff) border-box;
-        }
-
-        body.theme-party .settings-section {
-            background: #29113e;
-            border-color: #5a189a;
-        }
-
-        body.theme-party .settings-section h3 {
-            color: #e0aaff;
-        }
-
-        body.theme-party .standard,
-        body.theme-party .ngToggleWrap {
-            background: #29113e;
-            border-color: #9d4edd;
-        }
-
-        body.theme-party .standard:hover,
-        body.theme-party .ngToggleWrap:hover {
-            background: #5a189a;
-        }
-
-
-        #partyFireworksCanvas {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            pointer-events: none !important;
-            z-index: 2147483647 !important;
-            display: block !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-        }
-
-        .themepack-card {
-            background: #222;
-            border: 2px solid #383838;
-            border-radius: 14px;
-            padding: 15px;
-            margin: 12px 0;
-        }
-
-        .themepack-card h4 {
-            margin: 0 0 8px;
-            font-size: 18px;
-        }
-
-        .themepack-card p {
-            margin: 6px 0;
-            color: #ccc;
-        }
-
-        .themepack-card .pack-status {
-            font-weight: 800;
-            color: #ff9a70;
-        }
-
-        .themepack-card button:disabled {
-            opacity: .55;
-            cursor: not-allowed;
-        }
-
-        #themeCodeInput {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border: 2px solid #444;
-            border-radius: 10px;
-            background: #171717;
-            color: #fff;
-            font: inherit;
-        }
-
-        body.theme-dark #sidebar {
-            background: #080808;
-        }
-
-        body.theme-dark .sidebar-btn {
-            background: #191919;
-            color: #f5f5f5;
-        }
-
-        body.theme-dark .sidebar-btn:hover {
-            background: #333;
-        }
-
-        body.theme-dark #searchWrap {
-            background: #080808;
-        }
-
-        body.theme-dark #search {
-            background: #191919;
-            color: #f5f5f5;
-            border-color: #292929;
-        }
-
-        body.theme-dark .settings-section h3,
-        body.theme-dark .no-games a,
-        body.theme-dark .no-games a:hover,
-        body.theme-dark .settings-page>h2 {
-            color: #fff;
-        }
-
-        body.theme-dark .themepack-card .pack-status {
-            color: #fff;
-        }
-
-        body.theme-dark [style*="color: #ff4d00"],
-        body.theme-dark [style*="color:#ff4d00"],
-        body.theme-dark [style*="color: #FF4D00"],
-        body.theme-dark [style*="color:#FF4D00"] {
-            color: #fff !important;
-        }
-
-        body.theme-light #sidebar {
-            background: #e8e8e8;
-        }
-
-        body.theme-light .sidebar-btn {
-            background: #f3f3f3;
-            color: #171717;
-        }
-
-        body.theme-light .sidebar-btn:hover {
-            background: #d7d7d7;
-        }
-
-        body.theme-light #searchWrap {
-            background: #fff;
-        }
-
-        body.theme-light #search {
-            background: #fff;
-            color: #171717;
-            border-color: #ccc;
-        }
-
-        body.theme-light #search:focus {
-            border-color: #777;
-        }
-
-        body.theme-light .tab,
-
-        body.theme-light .settings-section h3,
-        body.theme-light .no-games a,
-        body.theme-light .no-games a:hover,
-        body.theme-light .settings-page>h2,
-        body.theme-light .themepack-card .pack-status {
-            color: #000;
-        }
-
-        body.theme-light [style*="color: #ff4d00"],
-        body.theme-light [style*="color:#ff4d00"],
-        body.theme-light [style*="color: #FF4D00"],
-        body.theme-light [style*="color:#FF4D00"] {
-            color: #000 !important;
-        }
-
-        body.theme-light .star.off::after {
-            color: #666;
-        }
-
-        body.theme-light .game-btn:hover .star.off::after {
-            color: #171717;
-        }
-
-        body.theme-light .game-btn:hover .star.on::after {
-            color: #b88600;
-        }
-
-        body.theme-light .game-btn.fav:not(.rainbow-game) {
-            border-color: #ddd;
-        }
-
-        body.theme-dark .game-btn.fav:not(.rainbow-game) {
-            border-color: #292929;
-        }
-
-        body.theme-party .sidebar-btn {
-            background: #29113e;
-            color: #fff;
-        }
-
-        body.theme-party .sidebar-btn:hover {
-            background: #7b2cbf;
-        }
-
-        body.theme-dark .rainbow-game,
-        body.theme-dark .rainbow-game.fav {
-            border-color: transparent;
-        }
-
-        body.theme-light .rainbow-game,
-        body.theme-light .rainbow-game.fav {
-            border-color: transparent;
-        }
-
-        body.theme-party .rainbow-game,
-        body.theme-party .rainbow-game.fav {
-            border-color: transparent;
-        }
-
-        body.theme-light .tab {
-            color: #fff !important;
-            -webkit-text-stroke-color: #000 !important;
-        }
-
-        body.theme-light .star.on::after,
-        body.theme-light .game-btn:hover .star.on::after {
-            color: #ff4d00 !important;
-        }
-
-        body.theme-light {
-            scrollbar-color: #777 #e8e8e8;
-        }
-
-        body.theme-light::-webkit-scrollbar-track,
-        body.theme-light ::-webkit-scrollbar-track {
-            background: #e8e8e8;
-        }
-
-        body.theme-light::-webkit-scrollbar-thumb,
-        body.theme-light ::-webkit-scrollbar-thumb {
-            background: #777;
-            border-color: #e8e8e8;
-        }
-
-        body.theme-light::-webkit-scrollbar-thumb:hover,
-        body.theme-light ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-
-        body.theme-light::-webkit-scrollbar-corner,
-        body.theme-light ::-webkit-scrollbar-corner {
-            background: #e8e8e8;
-        }
-
-        body.theme-party,
-        body.theme-party #main,
-        body.theme-party #sidebar,
-        body.theme-party #searchWrap,
-        body.theme-party .settings-page {
-            background-image: none;
-        }
-
-        body.theme-party #searchWrap {
-            background-color: #170b27;
-        }
-
-        body.theme-party #search {
-            background: #29113e;
-            color: #fff;
-            border-color: #9d4edd;
-        }
-
-        body.theme-party {
-            scrollbar-color: #b388ff #170b27;
-        }
-
-        body.theme-party::-webkit-scrollbar-track,
-        body.theme-party ::-webkit-scrollbar-track {
-            background: #170b27;
-        }
-
-        body.theme-party::-webkit-scrollbar-thumb,
-        body.theme-party ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #b388ff, #ff70a6);
-            border-color: #170b27;
-        }
-
-        body.theme-party::-webkit-scrollbar-thumb:hover,
-        body.theme-party ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #ff70a6, #b388ff);
-        }
-
-        body.theme-party::-webkit-scrollbar-corner,
-        body.theme-party ::-webkit-scrollbar-corner {
-            background: #170b27;
-        }
-
-        body.theme-party .game-btn:not(.rainbow-game) {
-            border-color: transparent;
-        }
-
-        body.theme-party .game-btn:not(.rainbow-game):hover {
-            border-color: transparent;
-        }
-
-        body.theme-light {
-            scrollbar-color: #000 #fff !important;
-        }
-
-        body.theme-light::-webkit-scrollbar-track,
-        body.theme-light ::-webkit-scrollbar-track,
-        body.theme-light::-webkit-scrollbar-corner,
-        body.theme-light ::-webkit-scrollbar-corner {
-            background: #fff !important;
-        }
-
-        body.theme-light::-webkit-scrollbar-thumb,
-        body.theme-light ::-webkit-scrollbar-thumb {
-            background: #000 !important;
-            border-color: #fff !important;
-        }
-
-        body.theme-light::-webkit-scrollbar-thumb:hover,
-        body.theme-light ::-webkit-scrollbar-thumb:hover {
-            background: #333 !important;
-        }
-
-        body.theme-light .ngSlider {
-            border-color: #777;
-        }
-
-        body.theme-light .star.on::after,
-        body.theme-light .game-btn:hover .star.on::after {
-            color: gold !important;
-        }
-
-        body.theme-party #search {
-            border: 0 !important;
-            outline-color: transparent;
-            box-shadow: none;
-        }
-
-        body.theme-party {
-            scrollbar-color: #fff #170b27 !important;
-        }
-
-        body.theme-party::-webkit-scrollbar-thumb,
-        body.theme-party ::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border-color: #170b27 !important;
-        }
-
-        body.theme-party::-webkit-scrollbar-thumb:hover,
-        body.theme-party ::-webkit-scrollbar-thumb:hover {
-            background: #eee !important;
-        }
-
-        body.theme-party .ngSlider {
-            border-color: #b388ff;
-        }
-
-        #partyStarsLayer {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9998;
-            overflow: hidden;
-        }
-
-        #partyStarsLayer .party-star {
-            position: absolute;
-            line-height: 1;
-            user-select: none;
-            font-weight: 400;
-            text-shadow: 0 0 5px rgba(255, 255, 255, .25);
-        }
-
-        body.theme-light #main {
-            scrollbar-color: #000 #fff !important;
-        }
-
-        body.theme-light #main::-webkit-scrollbar-track,
-        body.theme-light #main::-webkit-scrollbar-corner {
-            background: #fff !important;
-        }
-
-        body.theme-light #main::-webkit-scrollbar-thumb {
-            background: #000 !important;
-            border-color: #fff !important;
-        }
-
-        body.theme-light #main::-webkit-scrollbar-thumb:hover {
-            background: #333 !important;
-        }
-
-        body.theme-light #ticker {
-            background: #ddd !important;
-        }
-
-        body.theme-party #main {
-            position: relative;
-            scrollbar-color: #fff #170b27 !important;
-        }
-
-        body.theme-party #main::-webkit-scrollbar-track,
-        body.theme-party #main::-webkit-scrollbar-corner {
-            background: #170b27 !important;
-        }
-
-        body.theme-party #main::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border-color: #170b27 !important;
-        }
-
-        body.theme-party #main::-webkit-scrollbar-thumb:hover {
-            background: #eee !important;
-        }
-
-        body.theme-party #partyStarsLayer {
-            position: absolute !important;
-            inset: 0 auto auto 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 100% !important;
-            overflow: hidden !important;
-            pointer-events: none !important;
-            z-index: 0 !important;
-        }
-
-        body.theme-party #main>*:not(#partyStarsLayer) {
-            position: relative;
-            z-index: 1;
-        }
-
-        body.theme-party #searchWrap {
-            position: sticky;
-            z-index: 1000;
-        }
-
-        body.theme-dark #main {
-            scrollbar-color: #fff #080808 !important;
-        }
-
-        body.theme-dark #main::-webkit-scrollbar-track,
-        body.theme-dark #main::-webkit-scrollbar-corner {
-            background: #080808 !important;
-        }
-
-        body.theme-dark #main::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border-color: #080808 !important;
-        }
-
-        body.theme-dark #main::-webkit-scrollbar-thumb:hover {
-            background: #eee !important;
-        }
-
-
-        body.theme-light #sidebar,
-        body.theme-light #tocContent.modal {
-            scrollbar-color: #000 #fff !important;
-        }
-
-        body.theme-light #sidebar::-webkit-scrollbar-track,
-        body.theme-light #tocContent.modal::-webkit-scrollbar-track,
-        body.theme-light #sidebar::-webkit-scrollbar-corner,
-        body.theme-light #tocContent.modal::-webkit-scrollbar-corner {
-            background: #fff !important;
-        }
-
-        body.theme-light #sidebar::-webkit-scrollbar-thumb,
-        body.theme-light #tocContent.modal::-webkit-scrollbar-thumb {
-            background: #000 !important;
-            border: 2px solid #fff !important;
-        }
-
-        body.theme-light #sidebar::-webkit-scrollbar-thumb:hover,
-        body.theme-light #tocContent.modal::-webkit-scrollbar-thumb:hover {
-            background: #333 !important;
-        }
-
-        body.theme-dark #sidebar,
-        body.theme-dark #tocContent.modal {
-            scrollbar-color: #fff #080808 !important;
-        }
-
-        body.theme-dark #sidebar::-webkit-scrollbar-track,
-        body.theme-dark #tocContent.modal::-webkit-scrollbar-track,
-        body.theme-dark #sidebar::-webkit-scrollbar-corner,
-        body.theme-dark #tocContent.modal::-webkit-scrollbar-corner {
-            background: #080808 !important;
-        }
-
-        body.theme-dark #sidebar::-webkit-scrollbar-thumb,
-        body.theme-dark #tocContent.modal::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border: 2px solid #080808 !important;
-        }
-
-        body.theme-party #sidebar,
-        body.theme-party #tocContent.modal {
-            scrollbar-color: #fff #170b27 !important;
-        }
-
-        body.theme-party #sidebar::-webkit-scrollbar-track,
-        body.theme-party #tocContent.modal::-webkit-scrollbar-track,
-        body.theme-party #sidebar::-webkit-scrollbar-corner,
-        body.theme-party #tocContent.modal::-webkit-scrollbar-corner {
-            background: #170b27 !important;
-        }
-
-        body.theme-party #sidebar::-webkit-scrollbar-thumb,
-        body.theme-party #tocContent.modal::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border: 2px solid #170b27 !important;
-        }
-
-        body.theme-light #tickerText {
-            color: #fff !important;
-            -webkit-text-stroke: 7.5px #000 !important;
-            paint-order: stroke fill;
-        }
-
-
-        body.theme-party #ticker {
-            background: #6d16a8 !important;
-        }
-
-
-        body.theme-party #main {
-            position: relative;
-            isolation: isolate;
-        }
-
-        body.theme-party #partyStarsLayer {
-            position: absolute !important;
-            inset: 0 auto auto 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            min-height: 100% !important;
-            background: transparent !important;
-            overflow: hidden !important;
-            pointer-events: none !important;
-            z-index: 0 !important;
-        }
-
-        body.theme-party #main>*:not(#partyStarsLayer) {
-            position: relative;
-            z-index: 1;
-        }
-
-
-
-        #tocModal .modal button,
-        #presetModal .presetBox button {
-            color: #fff !important;
-            font-family: "Commissioner", sans-serif;
-            font-weight: 700;
-            border: 1px solid #ff4d00;
-            border-radius: 10px;
-            padding: 10px 16px;
-            cursor: pointer;
-        }
-
-        #tocModal .modal button:hover,
-        #presetModal .presetBox button:hover {
-            filter: brightness(1.12);
-        }
-
-        body.theme-light #tocModal .modal button,
-        body.theme-light #presetModal .presetBox button {
-            background: #eee !important;
-            color: #fff !important;
-            -webkit-text-stroke: 2px #000;
-            paint-order: stroke fill;
-            border-color: #bbb !important;
-        }
-
-        body.theme-party #tocModal .modal button,
-        body.theme-party #presetModal .presetBox button {
-            background: #7b2cbf !important;
-            border-color: #b388ff !important;
-        }
-
-        body.theme-party #ticker {
-            background: #781cb8 !important;
-        }
-
-
-
-
-
-        body.theme-party #main {
-            position: relative !important;
-            isolation: isolate !important;
-            background-color: #170b27;
-        }
-
-        body.theme-party #main>#partyStarsLayer {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            right: auto !important;
-            bottom: auto !important;
-            width: 100% !important;
-            z-index: 0 !important;
-            pointer-events: none !important;
-            overflow: hidden !important;
-        }
-
-        body.theme-party #main>*:not(#partyStarsLayer) {
-            position: relative;
-            z-index: 1;
-        }
-
-        body.theme-party #searchWrap {
-            position: sticky;
-            z-index: 1000;
-        }
-
-        body.theme-party #topbar,
-        body.theme-party #ticker,
-        body.theme-party #sidebar {
-            z-index: 9999;
-        }
-
-
-        body.theme-dark .settings-section h3,
-        body.theme-dark .settings-page>h2,
-        body.theme-dark .adminPanelIcon,
-        body.theme-dark .adminToolSection h3,
-        body.theme-dark .download-info strong,
-        body.theme-dark .toc-link,
-        body.theme-dark .no-games a,
-        body.theme-dark .no-games a:hover,
-        body.theme-dark .themepack-card .pack-status {
-            color: #fff !important;
-        }
-
-        body.theme-light .settings-section h3,
-        body.theme-light .settings-page>h2,
-        body.theme-light .adminPanelIcon,
-        body.theme-light .adminToolSection h3,
-        body.theme-light .download-info strong,
-        body.theme-light .toc-link,
-        body.theme-light .no-games a,
-        body.theme-light .no-games a:hover,
-        body.theme-light .themepack-card .pack-status {
-            color: #171717 !important;
-        }
-
-        body.theme-party .settings-section h3,
-        body.theme-party .settings-page>h2,
-        body.theme-party .adminPanelIcon,
-        body.theme-party .adminToolSection h3,
-        body.theme-party .download-info strong,
-        body.theme-party .toc-link,
-        body.theme-party .no-games a,
-        body.theme-party .no-games a:hover,
-        body.theme-party .themepack-card .pack-status {
-            color: #e0aaff !important;
+        /* ========================================================================== 3. THEMES (Automatically overrides components without !important) ========================================================================== */
+        @layer themes {
+
+            /* --- DARK THEME --- */
+            body.theme-dark {
+                --bg-main: #080808;
+                --bg-surface: #191919;
+                --bg-surface-alt: #151515;
+                --bg-hover: #333;
+                --bg-topbar: #171717;
+                --bg-ticker: #292929;
+                --bg-sidebar: #080808;
+                --text-main: #f5f5f5;
+                --accent-text: #fff;
+                --border-color: #292929;
+                --border-accent: #444;
+                --scroll-thumb: #fff;
+                --scroll-track: #080808;
+                --switch-bg: #fff;
+                --switch-knob: #171717;
+            }
+
+            body.theme-dark .game-btn.top-game:hover {
+                background: #333;
+            }
+
+            body.theme-dark .rainbow-game:hover,
+            body.theme-dark .rainbow-game.fav:hover {
+                background: linear-gradient(#303030, #303030) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
+            }
+
+            body.theme-dark #themeCodeInput {
+                background: #111;
+                color: #fff;
+                border-color: #444;
+            }
+
+            body.theme-dark #adminPanelModal .adminPanelBox {
+                border-color: #444;
+            }
+
+            body.theme-dark #adminPanelModal .adminPanelClose:hover {
+                background: #333;
+            }
+
+            body.theme-dark #adminPanelModal .adminPanelCard:hover {
+                background: #2d2d2d;
+                border-color: #555;
+            }
+
+            body.theme-dark #adminLoginModal .adminLoginBox button[type="submit"] {
+                background: #fff;
+                color: #171717;
+                border: 1px solid #fff;
+            }
+
+            body.theme-dark #adminLoginModal .adminLoginBox button[type="button"] {
+                background: transparent;
+                color: inherit;
+                border: 0;
+            }
+
+            /* --- LIGHT THEME --- */
+            body.theme-light {
+                --bg-main: #fff;
+                --bg-surface: #f3f3f3;
+                --bg-surface-alt: #f7f7f7;
+                --bg-hover: #e4e4e4;
+                --bg-topbar: #eee;
+                --bg-ticker: #ddd;
+                --bg-sidebar: #e8e8e8;
+                --text-main: #171717;
+                --text-subtle: #666;
+                --accent-text: #171717;
+                --border-color: #ddd;
+                --border-accent: #ccc;
+                --scroll-thumb: #000;
+                --scroll-track: #fff;
+                --switch-bg: #555;
+                --switch-knob: #fff;
+            }
+
+            body.theme-light .tab {
+                color: #fff;
+                -webkit-text-stroke-color: #000;
+            }
+
+            body.theme-light .tab:hover {
+                background: #ddd;
+            }
+
+            body.theme-light #tickerText {
+                color: #fff;
+                -webkit-text-stroke: 7.5px #000;
+            }
+
+            body.theme-light #activeUsersBadge {
+                background: #fff;
+                color: #171717;
+                border: 1px solid #ccc;
+            }
+
+            body.theme-light .sidebar-btn:hover {
+                background: #d7d7d7;
+            }
+
+            body.theme-light #search {
+                background: #fff;
+                border-color: #ccc;
+            }
+
+            body.theme-light #search:focus {
+                border-color: #777;
+            }
+
+            body.theme-light .rainbow-game:hover,
+            body.theme-light .rainbow-game.fav:hover {
+                background: linear-gradient(#e4e4e4, #e4e4e4) padding-box, linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet) border-box;
+            }
+
+            body.theme-light .star.off::after {
+                color: #666;
+            }
+
+            body.theme-light .game-btn:hover .star.off::after {
+                color: #171717;
+            }
+
+            body.theme-light .star.on::after,
+            body.theme-light .game-btn:hover .star.on::after {
+                color: gold;
+            }
+
+            body.theme-light .standard:hover,
+            body.theme-light .ngToggleWrap:hover {
+                background: #e5e5e5;
+            }
+
+            body.theme-light #themeCodeInput {
+                background: #fff;
+                color: #171717;
+                border-color: #ccc;
+            }
+
+            body.theme-light .ngSlider {
+                border-color: #777;
+            }
+
+            body.theme-light .themepack-card {
+                background: #fff;
+                border-color: #ddd;
+            }
+
+            body.theme-light .themepack-card p {
+                color: #444;
+            }
+
+            body.theme-light #tocModal .modal button,
+            body.theme-light #presetModal .presetBox button {
+                background: #eee;
+                color: #fff;
+                -webkit-text-stroke: 2px #000;
+                paint-order: stroke fill;
+                border-color: #bbb;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelBox {
+                background: #fff;
+                color: #171717;
+                border-color: #d5d5d5;
+                --scroll-thumb: #171717;
+                --scroll-track: #f0f0f0;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelHeader p,
+            body.theme-light #adminPanelModal .adminToolHint,
+            body.theme-light #adminPanelModal .adminToolStat span,
+            body.theme-light #adminPanelModal .adminToolGameName,
+            body.theme-light #adminPanelModal .adminToolStatusLine,
+            body.theme-light #adminPanelModal .adminPanelCard small {
+                color: #555;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelStatus,
+            body.theme-light #adminPanelModal .adminToolSection {
+                background: #f7f7f7;
+                border-color: #ddd;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelCard,
+            body.theme-light #adminPanelModal .adminToolStat {
+                background: #eee;
+                color: #171717;
+                border-color: #d5d5d5;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelClose {
+                background: #eee;
+                color: #171717;
+                border-color: #ccc;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelClose:hover {
+                background: #e2e2e2;
+            }
+
+            body.theme-light #adminPanelModal .adminPanelCard:hover {
+                background: #e5e5e5;
+                border-color: #c7c7c7;
+            }
+
+            body.theme-light #adminPanelModal .adminToolRow input {
+                background: #fff;
+                color: #171717;
+                border-color: #ccc;
+            }
+
+            body.theme-light #adminPanelModal .adminToolGameRow {
+                border-bottom-color: #ddd;
+            }
+
+            body.theme-light #adminPanelModal .adminToolStatusLine strong {
+                color: #171717;
+            }
+
+            body.theme-light #adminLoginModal .adminLoginBox {
+                background: #fff;
+                color: #171717;
+                border: 1px solid #d7d7d7;
+            }
+
+            body.theme-light #adminLoginModal .adminLoginBox h2,
+            body.theme-light #adminLoginModal .adminLoginBox label,
+            body.theme-light #adminLoginModal .adminLoginBox p {
+                color: #171717;
+            }
+
+            body.theme-light #adminLoginModal .adminLoginBox input {
+                background: #fff;
+                color: #171717;
+                border-color: #c9c9c9;
+            }
+
+            body.theme-light #adminLoginModal .adminLoginBox button[type="submit"] {
+                background: #222;
+                color: #fff;
+                border: 1px solid #222;
+            }
+
+            body.theme-light #adminLoginModal .adminLoginBox button[type="button"] {
+                background: transparent;
+                color: inherit;
+                border: 0;
+            }
+
+            /* --- PARTY THEME --- */
+            body.theme-party {
+                --bg-main: #170b27;
+                --bg-surface: #29113e;
+                --bg-surface-alt: #29113e;
+                --bg-hover: #7b2cbf;
+                --bg-topbar: #7b2cbf;
+                --bg-ticker: #781cb8;
+                --bg-sidebar: #170b27;
+                --text-main: #fff;
+                --text-subtle: #b8a3d1;
+                --accent-text: #e0aaff;
+                --border-color: #3d1c59;
+                --border-accent: #9d4edd;
+                --scroll-thumb: #fff;
+                --scroll-track: #170b27;
+                --switch-bg: #b388ff;
+                --switch-knob: #fff;
+            }
+
+            body.theme-party .tab:hover,
+            body.theme-party .standard:hover,
+            body.theme-party .ngToggleWrap:hover {
+                background: #5a189a;
+            }
+
+            body.theme-party #activeUsersBadge {
+                background: #29113e;
+                border: 1px solid #b388ff;
+            }
+
+            body.theme-party #search {
+                border: 0;
+                outline-color: transparent;
+                box-shadow: none;
+            }
+
+            body.theme-party .game-btn:not(.rainbow-game) {
+                border-color: transparent;
+            }
+
+            body.theme-party .rainbow-game,
+            body.theme-party .rainbow-game.fav {
+                background: linear-gradient(#29113e, #29113e) padding-box, linear-gradient(90deg, #ff70a6, #ff9770, #ffd670, #e9ff70, #70e4ff, #b388ff) border-box;
+                border-color: transparent;
+            }
+
+            body.theme-party .rainbow-game:hover,
+            body.theme-party .rainbow-game.fav:hover {
+                background: linear-gradient(#7b2cbf, #7b2cbf) padding-box, linear-gradient(90deg, #ff70a6, #ff9770, #ffd670, #e9ff70, #70e4ff, #b388ff) border-box;
+            }
+
+            body.theme-party .ngSlider {
+                border-color: #b388ff;
+            }
+
+            body.theme-party #topbar,
+            body.theme-party #ticker,
+            body.theme-party #sidebar {
+                z-index: 9999;
+            }
+
+            body.theme-party #main {
+                position: relative;
+                isolation: isolate;
+            }
+
+            body.theme-party #main>#partyStarsLayer,
+            body.theme-party #partyStarsLayer {
+                position: absolute;
+                inset: 0 auto auto 0;
+                width: 100%;
+                height: 100%;
+                min-height: 100%;
+                overflow: hidden;
+                pointer-events: none;
+                z-index: 0;
+                background: transparent;
+            }
+
+            body.theme-party #main>*:not(#partyStarsLayer) {
+                position: relative;
+                z-index: 1;
+            }
+
+            body.theme-party #tocModal .modal button,
+            body.theme-party #presetModal .presetBox button {
+                background: #7b2cbf;
+                border-color: #b388ff;
+            }
+
+            body.theme-party #adminPanelModal .adminPanelBox {
+                border-color: #5a4380;
+                --scroll-thumb: #e0aaff;
+                --scroll-track: #211829;
+            }
+
+            body.theme-party #adminPanelModal .adminPanelClose:hover {
+                background: #5a189a;
+            }
+
+            body.theme-party #adminPanelModal .adminPanelCard:hover {
+                background: #342044;
+                border-color: #b388ff;
+            }
+
+            body.theme-party #adminLoginModal .adminLoginBox {
+                background: #19131f;
+                color: #f5eaff;
+                border: 1px solid #604b72;
+            }
+
+            body.theme-party #adminLoginModal .adminLoginBox h2,
+            body.theme-party #adminLoginModal .adminLoginBox label,
+            body.theme-party #adminLoginModal .adminLoginBox p {
+                color: #f5eaff;
+            }
+
+            body.theme-party #adminLoginModal .adminLoginBox input {
+                background: #211829;
+                color: #fff;
+                border-color: #604b72;
+            }
+
+            body.theme-party #adminLoginModal .adminLoginBox button[type="submit"] {
+                background: #c9a7ff;
+                color: #211829;
+                border: 1px solid #c9a7ff;
+            }
+
+            body.theme-party #adminLoginModal .adminLoginBox button[type="button"] {
+                background: transparent;
+                color: inherit;
+                border: 0;
+            }
+
+            /* --- STARLIGHT THEME --- */
+            body.theme-starlight {
+                --bg-main: transparent;
+                --bg-surface: rgba(0, 0, 0, 0.32);
+                --bg-surface-alt: rgba(0, 0, 0, 0.42);
+                --bg-hover: rgba(255, 215, 115, 0.18);
+                --bg-topbar: rgba(0, 0, 0, 0.5);
+                --bg-ticker: rgba(0, 0, 0, 0.3);
+                --bg-sidebar: rgba(0, 0, 0, 0.5);
+                --text-main: #fff8eb;
+                --text-subtle: #c8bedc;
+                --accent: #ffd773;
+                --accent-text: #ffd773;
+                --border-color: rgba(255, 215, 115, 0.32);
+                --border-accent: #ffd773;
+                --scroll-thumb: #ffd773;
+                --scroll-track: #07030c;
+                --switch-bg: #ffd773;
+                --switch-knob: #1a0d29;
+                background: #07030c;
+            }
+
+            body.theme-starlight #starlightCanvas {
+                display: block;
+            }
+
+            body.theme-starlight #main {
+                position: relative;
+                z-index: 1;
+            }
+
+            body.theme-starlight #topbar {
+                position: fixed;
+                z-index: 9998;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(6px);
+            }
+
+            body.theme-starlight #ticker {
+                position: fixed;
+                z-index: 9999;
+                background: rgba(0, 0, 0, 0.3);
+            }
+
+            body.theme-starlight #sidebar {
+                position: fixed;
+                z-index: 5;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(4px);
+            }
+
+            body.theme-starlight .sidebar-btn {
+                background: transparent;
+            }
+
+            body.theme-starlight .sidebar-btn:hover {
+                background: rgba(255, 215, 115, 0.22);
+            }
+
+            body.theme-starlight #searchWrap {
+                background: rgba(0, 0, 0, 0.35);
+                backdrop-filter: blur(6px);
+            }
+
+            body.theme-starlight #search {
+                background: rgba(0, 0, 0, 0.45);
+                border-color: rgba(255, 215, 115, 0.35);
+            }
+
+            body.theme-starlight .tab {
+                background: transparent;
+            }
+
+            body.theme-starlight .tab:hover,
+            body.theme-starlight .standard:hover,
+            body.theme-starlight .ngToggleWrap:hover {
+                background: rgba(255, 215, 115, 0.22);
+            }
+
+            body.theme-starlight #activeUsersBadge {
+                background: rgba(0, 0, 0, 0.55);
+                border: 1px solid rgba(255, 215, 115, 0.45);
+                color: #fff8eb;
+            }
+
+            body.theme-starlight .game-btn {
+                background: rgba(0, 0, 0, 0.22);
+                border: 2px solid rgba(255, 215, 115, 0.35);
+                backdrop-filter: blur(1px);
+            }
+
+            body.theme-starlight .game-btn:hover {
+                background: rgba(255, 215, 115, 0.16);
+                border-color: #ffd773;
+            }
+
+            body.theme-starlight .game-btn.top-game {
+                border: 2px solid gold;
+            }
+
+            body.theme-starlight .rainbow-game,
+            body.theme-starlight .rainbow-game.fav {
+                position: relative;
+                background: rgba(0, 0, 0, 0.22);
+                border-color: transparent;
+            }
+
+            body.theme-starlight .rainbow-game::before,
+            body.theme-starlight .rainbow-game.fav::before {
+                content: "";
+                position: absolute;
+                inset: -2px;
+                border-radius: 14px;
+                padding: 2px;
+                background: linear-gradient(90deg, #fffdf0, #ffd773, #d2872d, #b388ff, #ffd773);
+                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                -webkit-mask-composite: xor;
+                mask-composite: exclude;
+                pointer-events: none;
+            }
+
+            body.theme-starlight .rainbow-game:hover,
+            body.theme-starlight .rainbow-game.fav:hover {
+                background: rgba(255, 215, 115, 0.16);
+            }
+
+
+            body.theme-starlight .settings-section,
+            body.theme-starlight .themepack-card {
+                backdrop-filter: blur(4px);
+            }
+
+            body.theme-starlight .ngSlider {
+                border-color: #ffd773;
+            }
+
+            body.theme-starlight #tocModal .modal button,
+            body.theme-starlight #presetModal .presetBox button {
+                background: rgba(0, 0, 0, 0.65);
+                border-color: #ffd773;
+                color: #fff8eb;
+            }
+
+            body.theme-starlight #adminPanelModal .adminPanelBox,
+            body.theme-starlight #adminLoginModal .adminLoginBox {
+                background: rgba(12, 6, 20, 0.92);
+                color: #fff8eb;
+                border-color: #ffd773;
+            }
+
+            body.theme-starlight #adminPanelModal .adminPanelCard:hover {
+                background: rgba(255, 215, 115, 0.18);
+                border-color: #ffd773;
+            }
+        }
+
+        /* ========================================================================== 4. NECESSARY OVERRIDES (JS State & Inline HTML Attributes) ========================================================================== */
+        #tocModal [hidden] {
+            display: none !important;
+        }
+
+        .no-transition+.ngSlider,
+        .no-transition+.ngSlider::before {
+            transition: none !important;
         }
 
         body.theme-dark [style*="color:#ff4d00"],
         body.theme-dark [style*="color: #ff4d00"],
         body.theme-dark [style*="color:#FF4D00"],
-        body.theme-dark [style*="color: #FF4D00"] {
-            color: #fff !important;
-        }
-
+        body.theme-dark [style*="color: #FF4D00"],
         body.theme-light [style*="color:#ff4d00"],
         body.theme-light [style*="color: #ff4d00"],
         body.theme-light [style*="color:#FF4D00"],
-        body.theme-light [style*="color: #FF4D00"] {
-            color: #171717 !important;
-        }
-
+        body.theme-light [style*="color: #FF4D00"],
         body.theme-party [style*="color:#ff4d00"],
         body.theme-party [style*="color: #ff4d00"],
         body.theme-party [style*="color:#FF4D00"],
         body.theme-party [style*="color: #FF4D00"] {
-            color: #e0aaff !important;
-        }
-
-
-        body.theme-dark .ngSwitch input:checked+.ngSlider {
-            background: #fff !important;
-            border-color: #fff !important;
-        }
-
-        body.theme-dark .ngSwitch input:checked+.ngSlider::before {
-            background: #171717 !important;
-        }
-
-        body.theme-light .ngSwitch input:checked+.ngSlider {
-            background: #555 !important;
-            border-color: #555 !important;
-        }
-
-        body.theme-light .ngSwitch input:checked+.ngSlider::before {
-            background: #fff !important;
-        }
-
-        body.theme-party .ngSwitch input:checked+.ngSlider {
-            background: #b388ff !important;
-            border-color: #b388ff !important;
-        }
-
-        body.theme-party .ngSwitch input:checked+.ngSlider::before {
-            background: #fff !important;
-        }
-
-
-        body.theme-light #adminPanelModal .adminPanelBox {
-            background: #fff !important;
-            color: #171717 !important;
-            border-color: #d5d5d5 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelHeader p,
-        body.theme-light #adminPanelModal .adminToolHint,
-        body.theme-light #adminPanelModal .adminToolStat span,
-        body.theme-light #adminPanelModal .adminToolGameName,
-        body.theme-light #adminPanelModal .adminToolStatusLine {
-            color: #555 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelStatus,
-        body.theme-light #adminPanelModal .adminToolSection {
-            background: #f7f7f7 !important;
-            border-color: #ddd !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelCard,
-        body.theme-light #adminPanelModal .adminToolStat {
-            background: #eee !important;
-            color: #171717 !important;
-            border-color: #d5d5d5 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelCard small {
-            color: #555 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelClose {
-            background: #eee !important;
-            color: #171717 !important;
-            border-color: #ccc !important;
-        }
-
-        body.theme-light #adminPanelModal .adminToolRow input {
-            background: #fff !important;
-            color: #171717 !important;
-            border-color: #ccc !important;
-        }
-
-        body.theme-light #adminPanelModal .adminToolGameRow {
-            border-bottom-color: #ddd !important;
-        }
-
-        body.theme-light #adminPanelModal .adminToolStatusLine strong {
-            color: #171717 !important;
-        }
-
-
-        body.theme-dark .adminPanelBox,
-        body.theme-dark .adminPanelBox * {
-            scrollbar-color: #fff #080808 !important;
-        }
-
-        body.theme-dark .adminPanelBox::-webkit-scrollbar-track,
-        body.theme-dark .adminPanelBox *::-webkit-scrollbar-track,
-        body.theme-dark .adminPanelBox::-webkit-scrollbar-corner,
-        body.theme-dark .adminPanelBox *::-webkit-scrollbar-corner {
-            background: #080808 !important;
-        }
-
-        body.theme-dark .adminPanelBox::-webkit-scrollbar-thumb,
-        body.theme-dark .adminPanelBox *::-webkit-scrollbar-thumb {
-            background: #fff !important;
-            border: 2px solid #080808 !important;
-        }
-
-        body.theme-light .adminPanelBox,
-        body.theme-light .adminPanelBox * {
-            scrollbar-color: #171717 #f0f0f0 !important;
-        }
-
-        body.theme-light .adminPanelBox::-webkit-scrollbar-track,
-        body.theme-light .adminPanelBox *::-webkit-scrollbar-track,
-        body.theme-light .adminPanelBox::-webkit-scrollbar-corner,
-        body.theme-light .adminPanelBox *::-webkit-scrollbar-corner {
-            background: #f0f0f0 !important;
-        }
-
-        body.theme-light .adminPanelBox::-webkit-scrollbar-thumb,
-        body.theme-light .adminPanelBox *::-webkit-scrollbar-thumb {
-            background: #171717 !important;
-            border: 2px solid #f0f0f0 !important;
-        }
-
-        body.theme-party .adminPanelBox,
-        body.theme-party .adminPanelBox * {
-            scrollbar-color: #e0aaff #211829 !important;
-        }
-
-        body.theme-party .adminPanelBox::-webkit-scrollbar-track,
-        body.theme-party .adminPanelBox *::-webkit-scrollbar-track,
-        body.theme-party .adminPanelBox::-webkit-scrollbar-corner,
-        body.theme-party .adminPanelBox *::-webkit-scrollbar-corner {
-            background: #211829 !important;
-        }
-
-        body.theme-party .adminPanelBox::-webkit-scrollbar-thumb,
-        body.theme-party .adminPanelBox *::-webkit-scrollbar-thumb {
-            background: #e0aaff !important;
-            border: 2px solid #211829 !important;
-        }
-
-
-
-        body.theme-dark #adminPanelModal .adminPanelBox {
-            border-color: #444 !important;
-        }
-
-        body.theme-dark #adminPanelModal .adminPanelIcon,
-        body.theme-dark #adminPanelModal .adminToolSection h3 {
-            color: #fff !important;
-        }
-
-        body.theme-dark #adminPanelModal .adminPanelClose:hover {
-            background: #333 !important;
-        }
-
-        body.theme-dark #adminPanelModal .adminPanelCard:hover {
-            background: #2d2d2d !important;
-            border-color: #555 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelBox {
-            border-color: #d5d5d5 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelIcon,
-        body.theme-light #adminPanelModal .adminToolSection h3 {
-            color: #171717 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelClose:hover {
-            background: #e2e2e2 !important;
-        }
-
-        body.theme-light #adminPanelModal .adminPanelCard:hover {
-            background: #e5e5e5 !important;
-            border-color: #c7c7c7 !important;
-        }
-
-        body.theme-party #adminPanelModal .adminPanelBox {
-            border-color: #5a4380 !important;
-        }
-
-        body.theme-party #adminPanelModal .adminPanelIcon,
-        body.theme-party #adminPanelModal .adminToolSection h3 {
-            color: #e0aaff !important;
-        }
-
-        body.theme-party #adminPanelModal .adminPanelClose:hover {
-            background: #5a189a !important;
-        }
-
-        body.theme-party #adminPanelModal .adminPanelCard:hover {
-            background: #342044 !important;
-            border-color: #b388ff !important;
-        }
-
-
-
-        body.theme-light #adminLoginModal .adminLoginBox {
-            background: #ffffff !important;
-            color: #171717 !important;
-            border: 1px solid #d7d7d7 !important;
-        }
-
-        body.theme-light #adminLoginModal .adminLoginBox h2,
-        body.theme-light #adminLoginModal .adminLoginBox label,
-        body.theme-light #adminLoginModal .adminLoginBox p {
-            color: #171717 !important;
-        }
-
-        body.theme-light #adminLoginModal .adminLoginBox input {
-            background: #ffffff !important;
-            color: #171717 !important;
-            border-color: #c9c9c9 !important;
-        }
-
-        body.theme-light #adminLoginModal .adminLoginBox button[type="submit"] {
-            background: #222222 !important;
-            color: #ffffff !important;
-            border: 1px solid #222222 !important;
-        }
-
-        body.theme-light #adminLoginModal .adminLoginBox button[type="button"] {
-            background: transparent !important;
-            color: inherit !important;
-            border: 0 !important;
-        }
-
-        body.theme-dark #adminLoginModal .adminLoginBox button[type="submit"] {
-            background: #ffffff !important;
-            color: #171717 !important;
-            border: 1px solid #ffffff !important;
-        }
-
-        body.theme-dark #adminLoginModal .adminLoginBox button[type="button"] {
-            background: transparent !important;
-            color: inherit !important;
-            border: 0 !important;
-        }
-
-        body.theme-party #adminLoginModal .adminLoginBox {
-            background: #19131f !important;
-            color: #f5eaff !important;
-            border: 1px solid #604b72 !important;
-        }
-
-        body.theme-party #adminLoginModal .adminLoginBox h2,
-        body.theme-party #adminLoginModal .adminLoginBox label,
-        body.theme-party #adminLoginModal .adminLoginBox p {
-            color: #f5eaff !important;
-        }
-
-        body.theme-party #adminLoginModal .adminLoginBox input {
-            background: #211829 !important;
-            color: #ffffff !important;
-            border-color: #604b72 !important;
-        }
-
-        body.theme-party #adminLoginModal .adminLoginBox button[type="submit"] {
-            background: #c9a7ff !important;
-            color: #211829 !important;
-            border: 1px solid #c9a7ff !important;
-        }
-
-        body.theme-party #adminLoginModal .adminLoginBox button[type="button"] {
-            background: transparent !important;
-            color: inherit !important;
-            border: 0 !important;
-        }
-
-
-        #partyFireworkFrequency {
-            display: block;
-            position: relative;
-            z-index: 10;
-            pointer-events: auto;
-            touch-action: none;
-            cursor: grab;
-            user-select: none;
-        }
-
-        #partyFireworkFrequency:active {
-            cursor: grabbing;
-        }
-
-        #themepackNewBubble {
-            position: fixed;
-            z-index: 10001;
-            display: none;
-            padding: 10px 15px;
-            border-radius: 16px;
-            background: #ff4d00;
-            color: #fff;
-            font: 700 14px Commissioner, sans-serif;
-            box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
-            white-space: nowrap;
-            pointer-events: none;
-            animation: themepackBubbleFloat 1.2s ease-in-out infinite;
-        }
-
-        #themepackNewBubble::before {
-            content: "";
-            position: absolute;
-            left: var(--bubble-arrow-left, 50%);
-            top: -9px;
-            transform: translateX(-50%);
-            border-left: 9px solid transparent;
-            border-right: 9px solid transparent;
-            border-bottom: 10px solid #ff4d00;
-        }
-
-        @keyframes themepackBubbleFloat {
-
-            0%,
-            100% {
-                translate: 0 0;
-            }
-
-            50% {
-                translate: 0 -7px;
-            }
-        }
-
-
-        /* FINAL TERMS MODAL POSITIONING OVERRIDE */
-        #tocModal {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            height: 100dvh !important;
-            display: none;
-            align-items: center !important;
-            justify-content: center !important;
-            padding: 18px !important;
-            margin: 0 !important;
-            box-sizing: border-box !important;
-            z-index: 100000 !important;
-        }
-
-        #tocModal .modal {
-            position: relative !important;
-            inset: auto !important;
-            transform: none !important;
-            margin: auto !important;
-            width: min(760px, 100%) !important;
-            max-width: 760px !important;
-            flex: 0 1 760px !important;
-            max-height: 90vh !important;
+            color: var(--accent-text) !important;
         }
     </style>
 </head>
 
 <body>
     <canvas id="partyFireworksCanvas" aria-hidden="true"></canvas>
+    <canvas id="starlightCanvas" aria-hidden="true"></canvas>
     <div id="loadingScreen">
         <img src="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/logo.png" alt="Nol'sGames">
         <h1>Loading Nol'sGames...</h1>
@@ -3926,7 +3345,7 @@
 
             updateTocAcceptButton();
 
-modal.style.display = 'flex';
+            modal.style.display = 'flex';
 
         }
 
@@ -4267,7 +3686,7 @@ modal.style.display = 'flex';
                     }
                     localStorage.setItem("favorites", JSON.stringify(favorites));
                 };
-                btn.appendChild(star); 
+                btn.appendChild(star);
             }
             btn.onclick = () => {
 
@@ -4444,8 +3863,10 @@ modal.style.display = 'flex';
         const THEME_PACKS_KEY = 'ngUnlockedThemepacks';
         const ACTIVE_THEME_KEY = 'ngActiveThemepack';
         const REDEEMED_CODES_KEY = 'ngRedeemedThemepackCodes';
+        const STARLIGHT_TOKEN_KEY = 'ngStarlightThemepackToken';
         const PARTY_LOGO_URL = 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/themepacks/partyassets/logo.png';
         const REGULAR_LOGO_URL = 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/logo.png';
+        const STARLIGHT_LOGO_URL = 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/themepacks/starassets/logo.png';
 
         function getUnlockedThemepacks() {
             let packs = [];
@@ -4539,6 +3960,68 @@ modal.style.display = 'flex';
 
         syncPartyAnniversaryUnlock();
         setInterval(syncPartyAnniversaryUnlock, 60_000);
+
+        async function syncStarlightVerification() {
+            const token = localStorage.getItem(STARLIGHT_TOKEN_KEY);
+            const unlocked = getUnlockedThemepacks();
+
+            if (!token) {
+                if (unlocked.includes('starlight') || localStorage.getItem(ACTIVE_THEME_KEY) === 'starlight') {
+                    localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked.filter(p => p !== 'starlight')));
+                    if (localStorage.getItem(ACTIVE_THEME_KEY) === 'starlight') {
+                        localStorage.setItem(ACTIVE_THEME_KEY, 'original');
+                        applyThemepack();
+                    }
+                    alertNotice('alert', 'Your cryptographic key has failed or no longer exists. Your Starlight Themepack has been revoked.');
+                }
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/themepack/starlight/validate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        token
+                    }),
+                    cache: 'no-store'
+                });
+
+                let valid = false;
+                if (response.ok) {
+                    const data = await response.json();
+                    valid = data.valid === true && data.pack === 'starlight';
+                }
+
+                if (!valid) {
+                    localStorage.removeItem(STARLIGHT_TOKEN_KEY);
+                    localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(getUnlockedThemepacks().filter(p => p !== 'starlight')));
+
+                    if (localStorage.getItem(ACTIVE_THEME_KEY) === 'starlight') {
+                        localStorage.setItem(ACTIVE_THEME_KEY, 'original');
+                        applyThemepack();
+                    }
+
+                    alertNotice('alert', 'Your cryptographic key has failed or no longer exists. Your Starlight Themepack has been revoked.');
+                    if (document.querySelector('.settings-page')) showTab('settings');
+                    return;
+                }
+
+                const currentUnlocked = getUnlockedThemepacks();
+                if (!currentUnlocked.includes('starlight')) {
+                    currentUnlocked.push('starlight');
+                    localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(currentUnlocked));
+                }
+            } catch (error) {
+                console.error('Starlight verification check failed:', error);
+            }
+        }
+
+        syncStarlightVerification();
+        setInterval(syncStarlightVerification, 60_000);
+
 
         function measurePartyStarArea(main, layer) {
             const oldHeight = layer ? layer.style.getPropertyValue('height') : '';
@@ -4730,15 +4213,28 @@ modal.style.display = 'flex';
             });
         }
 
+        let starlightRunning = false;
+
         function applyThemepack() {
             let active = localStorage.getItem(ACTIVE_THEME_KEY) || 'original';
             if (!isThemepackUnlocked(active)) active = 'original';
-            document.body.classList.remove('theme-dark', 'theme-light', 'theme-party');
+            document.body.classList.remove('theme-dark', 'theme-light', 'theme-party', 'theme-starlight');
             if (active === 'dark') document.body.classList.add('theme-dark');
             if (active === 'light') document.body.classList.add('theme-light');
             if (active === 'party') document.body.classList.add('theme-party');
+            if (active === 'starlight') {
+                document.body.classList.add('theme-starlight');
+                startStarlightTheme();
+            }
             const logo = document.getElementById('logo');
-            if (logo) logo.src = active === 'party' ? PARTY_LOGO_URL : REGULAR_LOGO_URL;
+            if (logo) {
+                logo.src = active === 'party' ?
+                    PARTY_LOGO_URL :
+                    active === 'starlight' ?
+                    STARLIGHT_LOGO_URL :
+                    REGULAR_LOGO_URL;
+            }
+
             localStorage.setItem(ACTIVE_THEME_KEY, active);
             if (!window.partyStarsResizeHandlerInstalled) {
                 window.addEventListener('resize', () => {
@@ -4746,7 +4242,6 @@ modal.style.display = 'flex';
                         renderPartyStars();
                     }
                 });
-
                 window.partyStarsResizeHandlerInstalled = true;
             }
             renderPartyStars();
@@ -4754,9 +4249,14 @@ modal.style.display = 'flex';
         }
 
         function selectThemepack(pack) {
-            if (!['original', 'dark', 'light', 'party'].includes(pack)) return;
+            if (!['original', 'dark', 'light', 'party', 'starlight'].includes(pack)) return;
             if (!isThemepackUnlocked(pack)) {
                 alertNotice('warning', 'You have not unlocked this themepack yet.');
+                return;
+            }
+            if (pack === 'starlight' && !localStorage.getItem(STARLIGHT_TOKEN_KEY)) {
+                alertNotice('alert', 'Missing cryptographic key for Starlight Themepack.');
+                syncStarlightVerification();
                 return;
             }
             localStorage.setItem(ACTIVE_THEME_KEY, pack);
@@ -4766,79 +4266,86 @@ modal.style.display = 'flex';
         }
 
 
-        function redeemThemepackCode() {
+
+        async function redeemThemepackCode() {
             const input = document.getElementById('themeCodeInput');
             if (!input) return;
 
             const code = input.value.trim();
+            if (!code) {
+                alertNotice('warning', 'Please enter a code.');
+                return;
+            }
 
-            const codeToPack = {
+            const localCodeToPack = {
                 DARKMODE182747: 'dark',
                 LIGHTMODE746527: 'light'
             };
 
-            const pack = codeToPack[code];
+            const localPack = localCodeToPack[code];
+            if (localPack) {
+                let redeemed = [];
+                try {
+                    redeemed = JSON.parse(localStorage.getItem(REDEEMED_CODES_KEY) || '[]');
+                } catch (_) {}
+                if (!Array.isArray(redeemed)) redeemed = [];
 
-            if (!pack) {
-                alertNotice('warning', 'Invalid code.');
+                if (redeemed.includes(code)) {
+                    alertNotice('warning', 'You have already redeemed that code.');
+                    return;
+                }
+
+                const unlocked = getUnlockedThemepacks();
+                if (unlocked.includes(localPack)) {
+                    alertNotice('warning', `You already own the ${localPack} themepack.`);
+                    return;
+                }
+
+                unlocked.push(localPack);
+                redeemed.push(code);
+                localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked));
+                localStorage.setItem(REDEEMED_CODES_KEY, JSON.stringify(redeemed));
+                input.value = '';
+                alertNotice('success', `${localPack.charAt(0).toUpperCase() + localPack.slice(1)} Themepack unlocked!`);
+                showTab('settings');
                 return;
             }
-
-            let redeemed = [];
 
             try {
-                redeemed = JSON.parse(
-                    localStorage.getItem(REDEEMED_CODES_KEY) || '[]'
-                );
-            } catch (_) {}
+                const response = await fetch(`${API_URL}/themepack/starlight/redeem`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        code
+                    }),
+                    cache: 'no-store'
+                });
 
-            if (!Array.isArray(redeemed)) redeemed = [];
+                const data = await response.json().catch(() => ({}));
 
-            if (redeemed.includes(code)) {
-                alertNotice('warning', 'You have already redeemed that code.');
-                return;
-            }
+                if (!response.ok || !data.valid || !data.token) {
+                    alertNotice('warning', data.message || 'Invalid or unauthorized code.');
+                    return;
+                }
 
-            const unlocked = getUnlockedThemepacks();
+                localStorage.setItem(STARLIGHT_TOKEN_KEY, data.token);
+                const unlocked = getUnlockedThemepacks();
+                if (!unlocked.includes('starlight')) {
+                    unlocked.push('starlight');
+                    localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked));
+                }
 
-            if (unlocked.includes(pack)) {
-                alertNotice('warning', `You already own the ${pack} themepack.`);
-                return;
-            }
-
-            unlocked.push(pack);
-            redeemed.push(code);
-
-            localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked));
-            localStorage.setItem(REDEEMED_CODES_KEY, JSON.stringify(redeemed));
-
-            input.value = '';
-
-            alertNotice(
-                'success',
-                `${pack.charAt(0).toUpperCase() + pack.slice(1)} Themepack unlocked!`
-            );
-
-            showTab('settings');
-        }
-
-
-
-        function unlockPartyThemepackForAnniversary(key) {
-            if (typeof key !== 'string' || !key) return;
-
-            const unlocked = getUnlockedThemepacks();
-
-            if (!unlocked.includes('party')) {
-                unlocked.push('party');
-                localStorage.setItem(THEME_PACKS_KEY, JSON.stringify(unlocked));
-
-                alertNotice(
-                    'success',
-                    'The limited Party Themepack has been unlocked for the Nol’sGames anniversary!'
-                );
+                input.value = '';
+                alertNotice('success', 'Starlight Themepack unlocked! Thanks for being a partner of Nol\'sGames!');
+                showTab('settings');
+            } catch (err) {
+                console.error('Starlight redemption error:', err);
+                alertNotice('alert', 'Unable to verify code with the server. Check your connection.');
             }
         }
+
 
         applyThemepack();
 
@@ -4981,12 +4488,24 @@ ${isThemepackUnlocked('party') ? `<div class="themepack-card">
     <p><i>“did anyone order the cake?”</i></p>
     <p>Makes the site purple and has firework effects.</p>
     <p>Obtained by playing on 10/15/26 for the Nol’sGames 1st Anniversary event!</p>
-    <p class="pack-status">${isThemepackUnlocked('party') ? 'Unlocked' : (new Date().toISOString().slice(0, 10) > '2026-10-15' ? 'Permanently unobtainable' : 'Available only on October 15, 2026')}</p>
+    <p class="pack-status">${isThemepackUnlocked('party') ? 'Unlocked' : (new Date().toISOString().slice(0, 10) > '2026-10-15' ? 'Permanently unobtainable' : 'Available only on October 15th and October 16th, 2026')}</p>
     <label for="partyFireworkFrequency" style="display:block;margin:12px 0 5px;font-weight:700;">Firework frequency: <span id="partyFireworkFrequencyValue">${getPartyFireworkFrequency() >= 2000 ? 'Never' : `${getPartyFireworkFrequency()} ms`}</span></label>
     <input id="partyFireworkFrequency" type="range" min="100" max="2000" step="50" value="${getPartyFireworkFrequency()}" style="width:100%;accent-color:#ffffff;" oninput="setPartyFireworkFrequency(this.value)">
     <p style="font-size:12px;">Move left for more frequent fireworks; right for less frequent fireworks.</p>
     <button class="standard" ${isThemepackUnlocked('party') ? '' : 'disabled'} onclick="selectThemepack('party')">${localStorage.getItem('ngActiveThemepack') === 'party' ? 'Equipped' : 'Equip Party'}</button>
 </div>` : ''}
+${isThemepackUnlocked('starlight') ? `<div class="themepack-card">
+    <h4>Starlight Themepack</h4>
+    <p style="font-size:11px;"><i>Logo Preview:</i></p>
+    <img src="https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/themepacks/starassets/logo.png" alt="Themepack logo" style="height:48px;max-width:100%;object-fit:contain;">
+    <p class="pack-status">Rarity: Exclusive</p>
+    <p><i>“ooooo sparklyyy”</i></p>
+    <p>Makes the site star-like!</p>
+    <p>Obtainable by being a friend or partner of Nol.</p>
+    <p class="pack-status">Unlocked</p>
+    <button class="standard" onclick="selectThemepack('starlight')">${localStorage.getItem('ngActiveThemepack') === 'starlight' ? 'Equipped' : 'Equip Starlight'}</button>
+</div>` : ''}
+
 </div>
 <div class="settings-section">
     <h3>Code Redemption Area</h3>
@@ -5176,7 +4695,7 @@ ${isAdmin ? `
                 build();
             });
         }
-                let lastGlobalErrorNotice = 0;
+        let lastGlobalErrorNotice = 0;
 
         function reportBackgroundError(detail) {
             console.error(detail);
@@ -5399,6 +4918,184 @@ ${isAdmin ? `
         });
         if (document.body.classList.contains('theme-party')) startPartyFireworks();
 
+        function startStarlightTheme() {
+            if (starlightRunning || !document.body.classList.contains('theme-starlight')) return;
+            const canvas = document.getElementById('starlightCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            starlightRunning = true;
+            let w = 0,
+                h = 0,
+                starX = 0,
+                starY = 0;
+            const starScale = 3.3;
+            const starAngle = -0.17;
+
+            function resizeStarlight() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+                starX = w * 0.32;
+                starY = h * 0.5;
+            }
+
+            resizeStarlight();
+            window.addEventListener('resize', resizeStarlight);
+
+            const bgStars = Array.from({
+                length: 420
+            }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 1.5 + 0.25,
+                phase: Math.random() * Math.PI * 2,
+                speed: Math.random() * 0.025 + 0.008
+            }));
+
+            const debris = Array.from({
+                length: 85
+            }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: Math.random() * 4.5 + 1.5,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.012,
+                alpha: Math.random() * 0.35 + 0.08
+            }));
+
+            const dust = Array.from({
+                length: 3200
+            }, () => {
+                const vertical = Math.random() > 0.45;
+                const maxLen = (vertical ? 215 : 180) * starScale;
+                const along = (Math.random() - 0.5) * 2 * Math.pow(Math.random(), 1.3) * maxLen;
+                const progress = Math.abs(along) / maxLen;
+                const widthLimit = ((1 - progress * 0.85) * 78 + 8) * starScale;
+                const across = (Math.random() - 0.5) * (Math.random() * widthLimit);
+                const ox = vertical ? across : along;
+                const oy = vertical ? along : across;
+                const dist = Math.hypot(ox, oy);
+
+                return {
+                    ox,
+                    oy,
+                    r: Math.random() * 1.7 + 0.4,
+                    color: dist < 45 * starScale ? '255, 253, 240' : dist < 110 * starScale ? '255, 215, 115' : '210, 135, 45',
+                    alpha: Math.random() * 0.72 + 0.2,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.03 + 0.01
+                };
+            });
+
+            let t = 0;
+
+            function drawBeam(scaleX, scaleY, radius) {
+                ctx.save();
+                ctx.scale(scaleX, scaleY);
+                const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+                grad.addColorStop(0, 'rgba(255, 255, 250, 0.9)');
+                grad.addColorStop(0.2, 'rgba(255, 225, 140, 0.45)');
+                grad.addColorStop(0.5, 'rgba(220, 150, 50, 0.12)');
+                grad.addColorStop(0.8, 'rgba(180, 100, 20, 0.02)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawStarGlow() {
+                const pulse = Math.sin(t * 0.03) * 11;
+                ctx.save();
+                ctx.translate(starX, starY);
+                ctx.rotate(starAngle);
+                ctx.globalCompositeOperation = 'lighter';
+
+                const core = ctx.createRadialGradient(0, 0, 4, 0, 0, 140 * starScale + pulse);
+                core.addColorStop(0, 'rgba(255, 252, 235, 0.65)');
+                core.addColorStop(0.35, 'rgba(255, 200, 90, 0.2)');
+                core.addColorStop(0.7, 'rgba(200, 120, 30, 0.06)');
+                core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = core;
+                ctx.beginPath();
+                ctx.arc(0, 0, 140 * starScale + pulse, 0, Math.PI * 2);
+                ctx.fill();
+
+                drawBeam(0.24, 1, 205 * starScale + pulse);
+                drawBeam(1, 0.24, 175 * starScale + pulse);
+                ctx.restore();
+            }
+
+            function animateStarlight() {
+                if (!document.body.classList.contains('theme-starlight')) {
+                    starlightRunning = false;
+                    window.removeEventListener('resize', resizeStarlight);
+                    ctx.clearRect(0, 0, w, h);
+                    return;
+                }
+                requestAnimationFrame(animateStarlight);
+                t++;
+
+                const bg = ctx.createRadialGradient(starX, starY, 30, starX, starY, Math.max(w, h) * 0.9);
+                bg.addColorStop(0, '#1a0d29');
+                bg.addColorStop(0.55, '#0c0514');
+                bg.addColorStop(1, '#040207');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+
+                bgStars.forEach(s => {
+                    s.phase += s.speed;
+                    const a = (Math.sin(s.phase) + 1) * 0.38;
+                    ctx.fillStyle = `rgba(255, 248, 235, ${a})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                debris.forEach(d => {
+                    d.x = (d.x + d.vx + w) % w;
+                    d.y = (d.y + d.vy + h) % h;
+                    d.angle += d.spin;
+                    ctx.save();
+                    ctx.translate(d.x, d.y);
+                    ctx.rotate(d.angle);
+                    ctx.fillStyle = `rgba(200, 190, 220, ${d.alpha})`;
+                    ctx.fillRect(-d.size / 2, -d.size / 3, d.size, d.size * 0.6);
+                    ctx.restore();
+                });
+
+                drawStarGlow();
+
+                ctx.save();
+                ctx.translate(starX, starY);
+                ctx.rotate(starAngle);
+                ctx.globalCompositeOperation = 'lighter';
+
+                dust.forEach(p => {
+                    p.phase += p.speed;
+                    const x = p.ox + Math.cos(p.phase) * 3.2;
+                    const y = p.oy + Math.sin(p.phase * 0.9) * 3.2;
+                    const flicker = 0.5 + 0.5 * Math.sin(p.phase * 1.5);
+                    ctx.fillStyle = `rgba(${p.color}, ${p.alpha * flicker})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateStarlight);
+        }
+
+        if (document.body.classList.contains('theme-starlight')) {
+            startStarlightTheme();
+        }
+
 
         function setupThemepackNewBubble() {
             const activeThemepack = localStorage.getItem('ngActiveThemepack');
@@ -5442,4 +5139,5 @@ ${isAdmin ? `
         console.log("%cDon't mess around in here unless you know what you're doing. If you think you do, you probably don't!", "font-weight: bold; font-size: 16px;");
     </script>
 </body>
+
 </html>
