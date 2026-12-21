@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 
 <head>
     <meta charset="UTF-8">
@@ -88,6 +88,8 @@
                 top: 0;
                 left: 0;
                 width: 100%;
+                height: 58px;
+                box-sizing: border-box;
                 background: var(--bg-topbar);
                 padding: 10px;
                 display: flex;
@@ -102,7 +104,7 @@
 
             #topbarRight {
                 margin-left: auto;
-                margin-right: 20px;
+                margin-right: 10px;
                 display: flex;
                 align-items: center;
                 gap: 12px;
@@ -151,7 +153,7 @@
 
             #ticker {
                 position: fixed;
-                top: 56px;
+                top: 58px;
                 left: 0;
                 width: 100%;
                 height: 28px;
@@ -171,14 +173,80 @@
                 paint-order: stroke fill;
             }
 
+
+            /* Starlight Slider */
+            .starlight-quality-slider {
+                position: relative;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                align-items: center;
+                width: 100%;
+                box-sizing: border-box;
+                background: var(--bg-main);
+                border: 2px solid var(--border-accent);
+                border-radius: 10px;
+                padding: 4px;
+                margin: 8px 0 12px;
+                box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+                user-select: none;
+            }
+
+            .starlight-quality-knob {
+                position: absolute;
+                top: 4px;
+                bottom: 4px;
+                left: 4px;
+                width: calc((100% - 8px) / 3);
+                background: var(--switch-bg);
+                border-radius: 5px;
+                transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.2s ease;
+                z-index: 1;
+            }
+
+            .starlight-quality-slider[data-quality="low"] .starlight-quality-knob {
+                transform: translateX(0%);
+            }
+
+            .starlight-quality-slider[data-quality="medium"] .starlight-quality-knob {
+                transform: translateX(100%);
+            }
+
+            .starlight-quality-slider[data-quality="high"] .starlight-quality-knob {
+                transform: translateX(200%);
+            }
+
+            .starlight-quality-slider button {
+                position: relative;
+                z-index: 2;
+                width: 100%;
+                background: transparent !important;
+                border: none !important;
+                padding: 9px 0;
+                margin: 0 !important;
+                font-family: "Commissioner", sans-serif;
+                font-weight: 700;
+                font-size: 13px;
+                color: var(--text-main);
+                cursor: pointer;
+                transition: color 0.2s ease;
+            }
+
+            .starlight-quality-slider button.active {
+                color: var(--switch-knob);
+            }
+
+            .starlight-quality-slider button:not(.active):hover {
+                opacity: 0.8;
+            }
+
             /* Sidebar & Main */
             #sidebar {
                 display: none;
                 position: fixed;
-                top: 84px;
+                top: 86px;
                 left: 0;
                 width: 60px;
-                height: calc(100% - 84px);
+                height: calc(100% - 86px);
                 overflow: auto;
                 background: var(--bg-sidebar);
                 z-index: 5;
@@ -186,14 +254,14 @@
             }
 
             body.ticker-hidden #sidebar {
-                top: 56px;
-                height: calc(100% - 56px);
+                top: 58px;
+                height: calc(100% - 58px);
             }
 
             #main {
                 margin-left: 0;
-                margin-top: 84px;
-                height: calc(100vh - 84px);
+                margin-top: 86px;
+                height: calc(100vh - 86px);
                 overflow: auto;
                 padding: 0 10px;
                 box-sizing: border-box;
@@ -201,8 +269,14 @@
             }
 
             body.ticker-hidden #main {
-                margin-top: 56px;
-                height: calc(100vh - 56px);
+                margin-top: 58px;
+                height: calc(100vh - 58px);
+            }
+
+
+            body.ticker-hidden #sidebar {
+                top: 56px;
+                height: calc(100% - 56px);
             }
 
             .withSidebar #sidebar {
@@ -2078,6 +2152,32 @@
 
             body.theme-starlight #starlightCanvas {
                 display: block;
+                background:
+                    radial-gradient(circle at 20% 30%, rgba(120, 50, 190, 0.14) 0%, transparent 45%),
+                    radial-gradient(circle at 80% 70%, rgba(88, 28, 135, 0.10) 0%, transparent 50%),
+                    radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
+                    linear-gradient(125deg, #06030a 0%, #11081c 50%, #050208 100%);
+                background-size: 200% 200%;
+                animation: starlightBgShift 14s ease-in-out infinite alternate;
+            }
+
+            body.theme-starlight.starlight-low #starlightCanvas {
+                animation: none;
+                background-position: 50% 50%;
+            }
+
+            @keyframes starlightBgShift {
+                0% {
+                    background-position: 0% 20%;
+                }
+
+                50% {
+                    background-position: 100% 80%;
+                }
+
+                100% {
+                    background-position: 25% 100%;
+                }
             }
 
             body.theme-starlight #main {
@@ -2114,12 +2214,14 @@
             }
 
             body.theme-starlight #searchWrap {
-                background: rgba(0, 0, 0, 0.35);
-                backdrop-filter: blur(6px);
+                background: transparent;
+                backdrop-filter: none;
             }
 
             body.theme-starlight #search {
-                border-color: rgba(255, 215, 115, 0.35);
+                background: rgba(10, 5, 18, 0.94);
+                border-color: rgba(255, 215, 115, 0.45);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
             }
 
             body.theme-starlight .tab {
@@ -2207,6 +2309,35 @@
                 background: rgba(255, 215, 115, 0.18);
                 border-color: #ffd773;
             }
+
+            body.theme-starlight #topbar,
+            body.theme-starlight #sidebar,
+            body.theme-starlight #searchWrap,
+            body.theme-starlight .game-btn,
+            body.theme-starlight .settings-section,
+            body.theme-starlight .themepack-card {
+                backdrop-filter: none;
+            }
+
+            body.theme-starlight.starlight-medium #topbar,
+            body.theme-starlight.starlight-high #topbar {
+                backdrop-filter: blur(6px);
+            }
+
+            body.theme-starlight.starlight-medium #sidebar,
+            body.theme-starlight.starlight-medium .settings-section,
+            body.theme-starlight.starlight-medium .themepack-card,
+            body.theme-starlight.starlight-high #sidebar,
+            body.theme-starlight.starlight-high .settings-section,
+            body.theme-starlight.starlight-high .themepack-card {
+                backdrop-filter: blur(4px);
+            }
+
+            body.theme-starlight.starlight-medium .game-btn,
+            body.theme-starlight.starlight-high .game-btn {
+                backdrop-filter: blur(1px);
+            }
+
         }
 
         /* ========================================================================== 4. NECESSARY OVERRIDES (JS State & Inline HTML Attributes) ========================================================================== */
@@ -2954,7 +3085,33 @@
                 await verifyAdmin();
             }
         }, 30000);
-        const messages = ["Welcome to Nol'sGames!", "2900+ Games For You To Play", "Try Out The Save Game Data Button In Settings!", "Try Out The New Themepacks In Settings!", "Share Nol'sGames With Your Friends!", "The Best Website For Your Gaming Needs", "Enjoy!", "New Games & Updates Are Added Regularly!", "Find Your Next Favorite Game!", "Use The Search Bar To Find A Game Fast!", "Don't Forget To Favorite Your Favorite Games!", "Have Fun Exploring Nol'sGames!"];
+        const messages = [
+            "Welcome to Nol'sGames!",
+            "2900+ Games For You To Play",
+            "Try Out The Save Game Data Button In Settings!",
+            "Try Out The New Themepacks In Settings!",
+            "Share Nol'sGames With Your Friends!",
+            "The Best Website For Your Gaming Needs",
+            "Enjoy!",
+            "New Games & Updates Are Added Regularly!",
+            "Find Your Next Favorite Game!",
+            "Use The Search Bar To Find A Game Fast!",
+            "Don't Forget To Favorite Your Favorite Games!",
+            "Have Fun Exploring Nol'sGames!",
+            "Customize Your Tab Name & Icon In Settings!",
+            "Set A Custom Panic Key In Tab Settings!",
+            "Download Nol'sGames In The Downloads Tab To Play Anywhere!",
+            "Check Out The Trending Section For The Most Popular Games!",
+            "Have A Code? Redeem It In Settings For Exclusive Themepacks!",
+            "Export A .ngs File In Settings To Back Up Your Progress!",
+            "Use The Letter Sidebar To Jump Straight To Any Game!",
+            "No Downloads, No Waiting—Just Click And Play!",
+            "Can't Find A Game? Suggest One In The Search Bar!",
+            "Check The Updates Tab To See What's New!",
+            "Thanks For Playing On Nol'sGames!",
+            "Pro Tip: You Can Turn Off This Ticker In Settings!"
+        ];
+
         const tickerText = document.getElementById("tickerText");
         const ticker = document.getElementById("ticker");
         let lastMessage = -1;
@@ -3480,13 +3637,14 @@
             main.innerHTML = `
         <div id="searchWrap">
             <div class="searchBox">
-                <input id="search" placeholder="Search games..." value="${filter}">
+                <input id="search" placeholder="Search games...">
                 <button id="clearSearch" title="Clear search">×</button>
             </div>
         </div>
     `;
 
             const search = document.getElementById("search");
+            search.value = filter;
             search.addEventListener("input", (e) => {
                 build(e.target.value.toLowerCase());
             });
@@ -3827,10 +3985,13 @@
             favicon.href = p.icon || 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico';
 
             document.onkeydown = (e) => {
+                const tag = document.activeElement?.tagName;
+                if ((tag === 'INPUT' || tag === 'TEXTAREA') && e.key !== 'Escape') return;
                 if (typeof e.key === "string" && e.key.toLowerCase() === panicKeyValue.toLowerCase()) {
                     window.location.href = panicLinkValue;
                 }
             };
+
         }
 
 
@@ -3963,8 +4124,6 @@
 
                     return;
                 }
-
-                unlockPartyThemepackForAnniversary(token);
 
             } catch (error) {
                 console.error('Party anniversary check failed:', error);
@@ -4191,13 +4350,8 @@
             positionTiles();
         }
 
-
-
-
-
-
-
         let partyStarsObserverInstalled = false;
+        let starlightRunning = false;
 
         function ensurePartyStarsObserver() {
             if (partyStarsObserverInstalled) return;
@@ -4226,19 +4380,73 @@
             });
         }
 
-        let starlightRunning = false;
+        const STARLIGHT_QUALITY_KEY = 'ngStarlightQuality';
+        const STARLIGHT_PRESETS = {
+            low: {
+                bgStars: 90,
+                debris: 15,
+                dust: 250,
+                fps: 30,
+                resScale: 0.65,
+                debrisEnabled: false
+            },
+            medium: {
+                bgStars: 200,
+                debris: 40,
+                dust: 900,
+                fps: 45,
+                resScale: 0.85,
+                debrisEnabled: true
+            },
+            high: {
+                bgStars: 420,
+                debris: 85,
+                dust: 3200,
+                fps: 60,
+                resScale: 1.0,
+                debrisEnabled: true
+            }
+        };
+
+        function getStarlightQuality() {
+            const q = localStorage.getItem(STARLIGHT_QUALITY_KEY);
+            return ['low', 'medium', 'high'].includes(q) ? q : 'medium';
+        }
+
+        function setStarlightQuality(quality) {
+            if (!['low', 'medium', 'high'].includes(quality)) return;
+            localStorage.setItem(STARLIGHT_QUALITY_KEY, quality);
+
+            const slider = document.getElementById('starlightQualitySlider');
+            if (slider) {
+                slider.dataset.quality = quality;
+                slider.querySelectorAll('button').forEach(btn => {
+                    btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === quality);
+                });
+            }
+
+            applyThemepack();
+            alertNotice('success', `Starlight quality set to ${quality.charAt(0).toUpperCase() + quality.slice(1)}.`);
+        }
+
 
         function applyThemepack() {
             let active = localStorage.getItem(ACTIVE_THEME_KEY) || 'original';
             if (!isThemepackUnlocked(active)) active = 'original';
-            document.body.classList.remove('theme-dark', 'theme-light', 'theme-party', 'theme-starlight');
+            document.body.classList.remove(
+                'theme-dark', 'theme-light', 'theme-party', 'theme-starlight',
+                'starlight-low', 'starlight-medium', 'starlight-high'
+            );
             if (active === 'dark') document.body.classList.add('theme-dark');
             if (active === 'light') document.body.classList.add('theme-light');
             if (active === 'party') document.body.classList.add('theme-party');
             if (active === 'starlight') {
-                document.body.classList.add('theme-starlight');
+                const q = getStarlightQuality();
+                document.body.classList.add('theme-starlight', `starlight-${q}`);
+                starlightRunning = false;
                 startStarlightTheme();
             }
+
             const logo = document.getElementById('logo');
             if (logo) {
                 logo.src = active === 'party' ?
@@ -4501,7 +4709,7 @@ ${isThemepackUnlocked('party') ? `<div class="themepack-card">
     <p><i>“did anyone order the cake?”</i></p>
     <p>Makes the site purple and has firework effects.</p>
     <p>Obtained by playing on 10/15/26 or 10/16/26 for the Nol’sGames 1st Anniversary event!</p>
-    <p class="pack-status">${isThemepackUnlocked('party') ? 'Unlocked' : (new Date().toISOString().slice(0, 10) > '2026-10-15' ? 'Permanently unobtainable' : 'Available only on October 15th and October 16th, 2026')}</p>
+    <p class="pack-status">${isThemepackUnlocked('party') ? 'Unlocked' : (new Date().toISOString().slice(0, 10) > '2026-10-16' ? 'Permanently unobtainable' : 'Available only on October 15th and October 16th, 2026')}</p>
     <label for="partyFireworkFrequency" style="display:block;margin:12px 0 5px;font-weight:700;">Firework frequency: <span id="partyFireworkFrequencyValue">${getPartyFireworkFrequency() >= 2000 ? 'Never' : `${getPartyFireworkFrequency()} ms`}</span></label>
     <input id="partyFireworkFrequency" type="range" min="100" max="2000" step="50" value="${getPartyFireworkFrequency()}" style="width:100%;accent-color:#ffffff;" oninput="setPartyFireworkFrequency(this.value)">
     <p style="font-size:12px;">Move left for more frequent fireworks; right for less frequent fireworks.</p>
@@ -4516,8 +4724,18 @@ ${isThemepackUnlocked('starlight') ? `<div class="themepack-card">
     <p>Makes the site star-like!</p>
     <p>Obtainable by being a friend or partner of Nol.</p>
     <p class="pack-status">Unlocked</p>
+    <label style="display:block;margin:12px 0 4px;font-weight:700;">Graphics Quality:</label>
+    <div id="starlightQualitySlider" class="starlight-quality-slider" data-quality="${getStarlightQuality()}">
+        <div class="starlight-quality-knob"></div>
+        <button type="button" class="${getStarlightQuality() === 'low' ? 'active' : ''}" onclick="setStarlightQuality('low')">Low</button>
+        <button type="button" class="${getStarlightQuality() === 'medium' ? 'active' : ''}" onclick="setStarlightQuality('medium')">Medium</button>
+        <button type="button" class="${getStarlightQuality() === 'high' ? 'active' : ''}" onclick="setStarlightQuality('high')">High</button>
+    </div>
+    <br>
     <button class="standard" onclick="selectThemepack('starlight')">${localStorage.getItem('ngActiveThemepack') === 'starlight' ? 'Equipped' : 'Equip Starlight'}</button>
 </div>` : ''}
+
+
 
 </div>
 <div class="settings-section">
@@ -4864,6 +5082,7 @@ ${isAdmin ? `
                 return;
             }
             requestAnimationFrame(partyFireworksFrame);
+            if (document.hidden) return;
             const ctx = partyFireworkCtx;
             ctx.clearRect(0, 0, partyFireworkWidth, partyFireworkHeight);
 
@@ -4938,64 +5157,85 @@ ${isAdmin ? `
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
+            const quality = getStarlightQuality();
+            const preset = STARLIGHT_PRESETS[quality];
+            const frameInterval = 1000 / preset.fps;
+
             starlightRunning = true;
             let w = 0,
                 h = 0,
                 starX = 0,
                 starY = 0;
+            let bgStars = [];
+            let debris = [];
             const starScale = 3.3;
             const starAngle = -0.17;
 
             function resizeStarlight() {
-                w = canvas.width = window.innerWidth;
-                h = canvas.height = window.innerHeight;
+                const oldW = w || window.innerWidth * preset.resScale;
+                const oldH = h || window.innerHeight * preset.resScale;
+                w = canvas.width = Math.floor(window.innerWidth * preset.resScale);
+                h = canvas.height = Math.floor(window.innerHeight * preset.resScale);
                 starX = w * 0.32;
                 starY = h * 0.5;
+
+                bgStars.forEach(s => {
+                    s.x = (s.x / oldW) * w;
+                    s.y = (s.y / oldH) * h;
+                });
+                debris.forEach(d => {
+                    d.x = (d.x / oldW) * w;
+                    d.y = (d.y / oldH) * h;
+                });
             }
 
             resizeStarlight();
-            window.addEventListener('resize', resizeStarlight);
+            if (window._starlightResizeHandler) {
+                window.removeEventListener('resize', window._starlightResizeHandler);
+            }
+            window._starlightResizeHandler = resizeStarlight;
+            window.addEventListener('resize', window._starlightResizeHandler);
 
-            const bgStars = Array.from({
-                length: 420
+            bgStars = Array.from({
+                length: preset.bgStars
             }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: Math.random() * 1.5 + 0.25,
+                r: (Math.random() * 1.5 + 0.25) * preset.resScale,
                 phase: Math.random() * Math.PI * 2,
                 speed: Math.random() * 0.025 + 0.008
             }));
 
-            const debris = Array.from({
-                length: 85
+            debris = preset.debrisEnabled ? Array.from({
+                length: preset.debris
             }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                vx: (Math.random() - 0.5) * 0.3,
-                vy: (Math.random() - 0.5) * 0.3,
-                size: Math.random() * 4.5 + 1.5,
+                vx: (Math.random() - 0.5) * 0.3 * preset.resScale,
+                vy: (Math.random() - 0.5) * 0.3 * preset.resScale,
+                size: (Math.random() * 4.5 + 1.5) * preset.resScale,
                 angle: Math.random() * Math.PI * 2,
                 spin: (Math.random() - 0.5) * 0.012,
                 alpha: Math.random() * 0.35 + 0.08
-            }));
+            })) : [];
 
             const dust = Array.from({
-                length: 3200
+                length: preset.dust
             }, () => {
                 const vertical = Math.random() > 0.45;
-                const maxLen = (vertical ? 215 : 180) * starScale;
+                const maxLen = (vertical ? 215 : 180) * starScale * preset.resScale;
                 const along = (Math.random() - 0.5) * 2 * Math.pow(Math.random(), 1.3) * maxLen;
                 const progress = Math.abs(along) / maxLen;
-                const widthLimit = ((1 - progress * 0.85) * 78 + 8) * starScale;
+                const widthLimit = ((1 - progress * 0.85) * 78 + 8) * starScale * preset.resScale;
                 const across = (Math.random() - 0.5) * (Math.random() * widthLimit);
                 const ox = vertical ? across : along;
                 const oy = vertical ? along : across;
-                const dist = Math.hypot(ox, oy);
+                const dist = Math.hypot(ox, oy) / preset.resScale;
 
                 return {
                     ox,
                     oy,
-                    r: Math.random() * 1.7 + 0.4,
+                    r: (Math.random() * 1.7 + 0.4) * preset.resScale,
                     color: dist < 45 * starScale ? '255, 253, 240' : dist < 110 * starScale ? '255, 215, 115' : '210, 135, 45',
                     alpha: Math.random() * 0.72 + 0.2,
                     phase: Math.random() * Math.PI * 2,
@@ -5004,6 +5244,7 @@ ${isAdmin ? `
             });
 
             let t = 0;
+            let lastFrameTime = 0;
 
             function drawBeam(scaleX, scaleY, radius) {
                 ctx.save();
@@ -5022,51 +5263,58 @@ ${isAdmin ? `
             }
 
             function drawStarGlow() {
-                const pulse = Math.sin(t * 0.03) * 11;
+                const pulse = Math.sin(t * 0.03) * 11 * preset.resScale;
+                const scaledStar = starScale * preset.resScale;
                 ctx.save();
                 ctx.translate(starX, starY);
                 ctx.rotate(starAngle);
                 ctx.globalCompositeOperation = 'lighter';
 
-                const core = ctx.createRadialGradient(0, 0, 4, 0, 0, 140 * starScale + pulse);
+                const core = ctx.createRadialGradient(0, 0, 4 * preset.resScale, 0, 0, 140 * scaledStar + pulse);
                 core.addColorStop(0, 'rgba(255, 252, 235, 0.65)');
                 core.addColorStop(0.35, 'rgba(255, 200, 90, 0.2)');
                 core.addColorStop(0.7, 'rgba(200, 120, 30, 0.06)');
                 core.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.fillStyle = core;
                 ctx.beginPath();
-                ctx.arc(0, 0, 140 * starScale + pulse, 0, Math.PI * 2);
+                ctx.arc(0, 0, 140 * scaledStar + pulse, 0, Math.PI * 2);
                 ctx.fill();
 
-                drawBeam(0.24, 1, 205 * starScale + pulse);
-                drawBeam(1, 0.24, 175 * starScale + pulse);
+                drawBeam(0.24, 1, 205 * scaledStar + pulse);
+                drawBeam(1, 0.24, 175 * scaledStar + pulse);
                 ctx.restore();
             }
 
-            function animateStarlight() {
-                if (!document.body.classList.contains('theme-starlight')) {
+            function animateStarlight(now) {
+                if (!document.body.classList.contains('theme-starlight') || getStarlightQuality() !== quality) {
                     starlightRunning = false;
-                    window.removeEventListener('resize', resizeStarlight);
+                    if (window._starlightResizeHandler) {
+                        window.removeEventListener('resize', window._starlightResizeHandler);
+                        window._starlightResizeHandler = null;
+                    }
                     ctx.clearRect(0, 0, w, h);
                     return;
                 }
                 requestAnimationFrame(animateStarlight);
+
+                if (document.hidden || now - lastFrameTime < frameInterval) return;
+                lastFrameTime = now;
                 t++;
 
-                const bg = ctx.createRadialGradient(starX, starY, 30, starX, starY, Math.max(w, h) * 0.9);
-                bg.addColorStop(0, '#1a0d29');
-                bg.addColorStop(0.55, '#0c0514');
-                bg.addColorStop(1, '#040207');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, w, h);
+                ctx.clearRect(0, 0, w, h);
 
                 bgStars.forEach(s => {
                     s.phase += s.speed;
                     const a = (Math.sin(s.phase) + 1) * 0.38;
                     ctx.fillStyle = `rgba(255, 248, 235, ${a})`;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    if (quality === 'high') {
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const d = s.r * 1.8;
+                        ctx.fillRect(s.x - s.r, s.y - s.r, d, d);
+                    }
                 });
 
                 debris.forEach(d => {
@@ -5090,13 +5338,18 @@ ${isAdmin ? `
 
                 dust.forEach(p => {
                     p.phase += p.speed;
-                    const x = p.ox + Math.cos(p.phase) * 3.2;
-                    const y = p.oy + Math.sin(p.phase * 0.9) * 3.2;
+                    const x = p.ox + Math.cos(p.phase) * 3.2 * preset.resScale;
+                    const y = p.oy + Math.sin(p.phase * 0.9) * 3.2 * preset.resScale;
                     const flicker = 0.5 + 0.5 * Math.sin(p.phase * 1.5);
                     ctx.fillStyle = `rgba(${p.color}, ${p.alpha * flicker})`;
-                    ctx.beginPath();
-                    ctx.arc(x, y, p.r, 0, Math.PI * 2);
-                    ctx.fill();
+                    if (quality === 'high') {
+                        ctx.beginPath();
+                        ctx.arc(x, y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const d = p.r * 1.8;
+                        ctx.fillRect(x - p.r, y - p.r, d, d);
+                    }
                 });
 
                 ctx.restore();
@@ -5104,6 +5357,8 @@ ${isAdmin ? `
 
             requestAnimationFrame(animateStarlight);
         }
+
+
 
         if (document.body.classList.contains('theme-starlight')) {
             startStarlightTheme();
@@ -5152,5 +5407,7 @@ ${isAdmin ? `
         console.log("%cDon't mess around in here unless you know what you're doing. If you think you do, you probably don't!", "font-weight: bold; font-size: 16px;");
     </script>
 </body>
+
+<!-- 2026 Nol'sGames -->
 
 </html>
