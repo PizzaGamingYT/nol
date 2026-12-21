@@ -3810,7 +3810,13 @@
                 favicon.rel = 'icon';
                 document.head.appendChild(favicon);
             }
-            favicon.type = 'image/png';
+            if (p.icon) {
+                favicon.type = 'image/png';
+                favicon.href = p.icon;
+            } else {
+                favicon.type = 'image/x-icon';
+                favicon.href = 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico';
+            }
             favicon.href = p.icon || 'https://cdn.jsdelivr.net/gh/PizzaGamingYT/nol/favicon.ico';
 
             document.onkeydown = (e) => {
