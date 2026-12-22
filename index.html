@@ -4942,7 +4942,6 @@ ${isAdmin ? `
             });
             return o
         }
-
         async function dumpAllIndexedDB() {
             const dbNames = await getAllIDBNames(),
                 dump = {};
@@ -5112,10 +5111,15 @@ ${isAdmin ? `
                 chunks.push(`}}`)
             });
             chunks.push(`}}`);
-            const blob = new Blob(chunks, {
-                    type: 'application/json'
-                }),
-                url = URL.createObjectURL(blob),
+            let blob = new Blob(chunks, {
+                type: 'application/json'
+            });
+            if (typeof CompressionStream !== 'undefined') {
+                try {
+                    blob = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+                } catch (_) {}
+            }
+            const url = URL.createObjectURL(blob),
                 a = document.createElement('a'),
                 now = new Date();
             a.href = url;
@@ -5124,42 +5128,50 @@ ${isAdmin ? `
             setTimeout(() => URL.revokeObjectURL(url), 10000);
             if (typeof alertNotice === 'function') alertNotice("success", "Game data downloaded.")
         }
-
-        function importNGS(file) {
+        async function importNGS(file) {
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (!data.storage && !data.indexedDB) {
-                        if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.");
+            try {
+                const head = new Uint8Array(await file.slice(0, 2).arrayBuffer()),
+                    isGzip = head[0] === 0x1f && head[1] === 0x8b;
+                let text;
+                if (isGzip) {
+                    if (typeof DecompressionStream === 'undefined') {
+                        if (typeof alertNotice === 'function') alertNotice("alert", "Your browser cannot decompress this .ngs file.");
                         return
                     }
-                    const run = async () => {
-                        if (data.storage) {
-                            localStorage.clear();
-                            for (const k of Object.keys(data.storage)) {
-                                try {
-                                    localStorage.setItem(k, data.storage[k])
-                                } catch (_) {}
-                            }
-                        }
-                        if (data.indexedDB && !(await restoreAllIndexedDB(data.indexedDB))) {
-                            if (typeof alertNotice === 'function') alertNotice("alert", "Failed restoring IndexedDB game saves.");
-                            return
-                        }
-                        if (typeof alertNotice === 'function') alertNotice("success", "Game data restored.");
-                        setTimeout(() => location.reload(), 2000)
-                    };
-                    if (typeof alertConfirm === 'function') alertConfirm("Overwrite ALL current game data?", run);
-                    else if (confirm("Overwrite ALL current game data?")) run()
-                } catch (err) {
-                    console.error(err);
-                    if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.")
+                    text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text()
+                } else {
+                    text = await file.text()
                 }
-            };
-            reader.readAsText(file)
+                const data = JSON.parse(text);
+                if (!data.storage && !data.indexedDB) {
+                    if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.");
+                    return
+                }
+                const run = async () => {
+                    if (data.storage) {
+                        localStorage.clear();
+                        for (const k of Object.keys(data.storage)) {
+                            try {
+                                localStorage.setItem(k, data.storage[k])
+                            } catch (_) {}
+                        }
+                    }
+                    if (data.indexedDB && !(await restoreAllIndexedDB(data.indexedDB))) {
+                        if (typeof alertNotice === 'function') alertNotice("alert", "Failed restoring IndexedDB game saves.");
+                        return
+                    }
+                    if (typeof alertNotice === 'function') alertNotice("success", "Game data restored.");
+                    setTimeout(() => location.reload(), 2000)
+                };
+                if (typeof alertConfirm === 'function') alertConfirm("Overwrite ALL current game data?", run);
+                else if (confirm("Overwrite ALL current game data?")) run()
+            } catch (err) {
+                console.error(err);
+                if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.")
+            }
         }
+
 
 
         const UPDATE_CHECK_INTERVAL = 30_000;
