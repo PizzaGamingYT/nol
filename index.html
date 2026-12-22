@@ -5124,6 +5124,30 @@ ${isAdmin ? `
                 h = 0,
                 starX = 0,
                 starY = 0;
+            let mouseTargetX = 0;
+let mouseTargetY = 0;
+let currentOffsetX = 0;
+let currentOffsetY = 0;
+const maxParallax = 24 * preset.resScale;
+
+function handleStarlightMouseMove(e) {
+    if (quality === 'low') return;
+    const normX = (e.clientX / window.innerWidth) * 2 - 1;
+    const normY = (e.clientY / window.innerHeight) * 2 - 1;
+    mouseTargetX = normX * maxParallax;
+    mouseTargetY = normY * maxParallax;
+}
+
+if (window._starlightMouseHandler) {
+    window.removeEventListener('mousemove', window._starlightMouseHandler);
+}
+if (quality !== 'low') {
+    window._starlightMouseHandler = handleStarlightMouseMove;
+    window.addEventListener('mousemove', window._starlightMouseHandler, { passive: true });
+} else {
+    window._starlightMouseHandler = null;
+}
+
             let bgStars = [];
             let debris = [];
             const starScale = 3.3;
@@ -5224,7 +5248,7 @@ ${isAdmin ? `
                 const pulse = Math.sin(t * 0.03) * 11 * preset.resScale;
                 const scaledStar = starScale * preset.resScale;
                 ctx.save();
-                ctx.translate(starX, starY);
+ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
                 ctx.rotate(starAngle);
                 ctx.globalCompositeOperation = 'lighter';
 
@@ -5245,19 +5269,30 @@ ${isAdmin ? `
 
             function animateStarlight(now) {
                 if (!document.body.classList.contains('theme-starlight') || getStarlightQuality() !== quality) {
-                    starlightRunning = false;
-                    if (window._starlightResizeHandler) {
-                        window.removeEventListener('resize', window._starlightResizeHandler);
-                        window._starlightResizeHandler = null;
-                    }
-                    ctx.clearRect(0, 0, w, h);
-                    return;
-                }
+    starlightRunning = false;
+    if (window._starlightResizeHandler) {
+        window.removeEventListener('resize', window._starlightResizeHandler);
+        window._starlightResizeHandler = null;
+    }
+    if (window._starlightMouseHandler) {
+        window.removeEventListener('mousemove', window._starlightMouseHandler);
+        window._starlightMouseHandler = null;
+    }
+    ctx.clearRect(0, 0, w, h);
+    return;
+}
                 requestAnimationFrame(animateStarlight);
 
                 if (document.hidden || now - lastFrameTime < frameInterval) return;
                 lastFrameTime = now;
                 t++;
+                if (quality !== 'low') {
+    currentOffsetX += (mouseTargetX - currentOffsetX) * 0.06;
+    currentOffsetY += (mouseTargetY - currentOffsetY) * 0.06;
+} else {
+    currentOffsetX = 0;
+    currentOffsetY = 0;
+}
 
                 ctx.clearRect(0, 0, w, h);
 
@@ -5290,7 +5325,7 @@ ${isAdmin ? `
                 drawStarGlow();
 
                 ctx.save();
-                ctx.translate(starX, starY);
+ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
                 ctx.rotate(starAngle);
                 ctx.globalCompositeOperation = 'lighter';
 
