@@ -4962,35 +4962,94 @@ ${isAdmin ? `
         }
 
         function burstPartyFirework(x, y, color) {
-            const count = 22 + Math.floor(Math.random() * 13);
-            const baseSize = 3.2 + Math.random() * 1.8;
-            for (let i = 0; i < count; i++) {
-                const angle = Math.PI * 2 * i / count + (Math.random() - 0.5) * 0.13;
-                const speed = 2 + Math.random() * 3.8;
-                partyFireworkParticles.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    color,
-                    size: baseSize * (0.75 + Math.random() * 0.5),
-                    life: 1,
-                    decay: 0.016 + Math.random() * 0.012,
-                    gravity: 0.035 + Math.random() * 0.025
-                });
-            }
-            partyFireworkParticles.push({
-                x,
-                y,
-                vx: 0,
-                vy: 0,
-                color,
-                size: 4.5,
-                life: 1,
-                decay: 0.055,
-                gravity: 0
-            });
+    const shapes = ['ring', 'double', 'star', 'spiral', 'willow'];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const baseSize = 3.2 + Math.random() * 1.8;
+
+    const altColor = PARTY_FIREWORK_COLORS[Math.floor(Math.random() * PARTY_FIREWORK_COLORS.length)];
+
+    const spawnParticle = (vx, vy, pColor, sizeMult = 1, decayRate = null, grav = null) => {
+        partyFireworkParticles.push({
+            x,
+            y,
+            vx,
+            vy,
+            color: pColor,
+            size: baseSize * sizeMult * (0.75 + Math.random() * 0.5),
+            life: 1,
+            decay: decayRate ?? (0.016 + Math.random() * 0.012),
+            gravity: grav ?? (0.035 + Math.random() * 0.025)
+        });
+    };
+
+    if (shape === 'double') {
+        const outerCount = 26;
+        const innerCount = 16;
+        for (let i = 0; i < outerCount; i++) {
+            const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.08;
+            const speed = 3.8 + Math.random() * 1.2;
+            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
         }
+        for (let i = 0; i < innerCount; i++) {
+            const angle = (Math.PI * 2 * i) / innerCount;
+            const speed = 1.9 + Math.random() * 0.6;
+            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, altColor, 0.85);
+        }
+    } else if (shape === 'star') {
+        const points = 5;
+        const particlesPerEdge = 6;
+        const total = points * particlesPerEdge;
+        const rotation = Math.random() * Math.PI * 2;
+        for (let i = 0; i < total; i++) {
+            const t = (i / total) * Math.PI * 2;
+            const edgeProgress = ((i % particlesPerEdge) / particlesPerEdge);
+            const isFirstHalf = edgeProgress < 0.5;
+            const localT = isFirstHalf ? edgeProgress * 2 : (1 - edgeProgress) * 2;
+            const radius = 1.8 + localT * 3.4;
+            const angle = t + rotation;
+            spawnParticle(Math.cos(angle) * radius, Math.sin(angle) * radius, color, 0.95);
+        }
+    } else if (shape === 'spiral') {
+        const arms = 4;
+        const perArm = 8;
+        const spinDir = Math.random() < 0.5 ? 1 : -1;
+        const baseRotation = Math.random() * Math.PI * 2;
+        for (let a = 0; a < arms; a++) {
+            const armOffset = (Math.PI * 2 * a) / arms;
+            for (let j = 0; j < perArm; j++) {
+                const progress = (j + 1) / perArm;
+                const speed = 1.2 + progress * 4.0;
+                const twist = progress * 1.35 * spinDir;
+                const angle = baseRotation + armOffset + twist;
+                const pColor = j % 2 === 0 ? color : altColor;
+                spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, pColor, 0.9);
+            }
+        }
+    } else if (shape === 'willow') {
+        const count = 36;
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+            const speed = 1.4 + Math.random() * 3.2;
+            spawnParticle(
+                Math.cos(angle) * speed,
+                Math.sin(angle) * speed - 0.6,
+                i % 3 === 0 ? '#ffd43b' : color,
+                0.85,
+                0.011 + Math.random() * 0.006,
+                0.055
+            );
+        }
+    } else {
+        const count = 22 + Math.floor(Math.random() * 13);
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.13;
+            const speed = 2 + Math.random() * 3.8;
+            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
+        }
+    }
+
+    spawnParticle(0, 0, '#ffffff', 1.4, 0.055, 0);
+}
 
         function drawPartyRocket(rocket) {
             const ctx = partyFireworkCtx;
