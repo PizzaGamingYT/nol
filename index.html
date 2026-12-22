@@ -4262,6 +4262,9 @@
             return offscreen;
         }
 
+        let partyStarTileUrl = null;
+        let partyStarTileKey = '';
+
         function renderPartyStars() {
             const main = document.getElementById('main');
             if (!main) return;
@@ -4286,75 +4289,29 @@
             const tileHeight = Math.max(main.clientHeight, 400);
             const tileWidth = Math.max(main.clientWidth, 1);
             const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            const cacheKey = `${tileWidth}x${tileHeight}@${dpr}`;
+
+            if (!partyStarTileUrl || partyStarTileKey !== cacheKey) {
+                const cachedTile = buildPartyStarTile(tileWidth, tileHeight, dpr);
+                partyStarTileUrl = cachedTile.toDataURL('image/png');
+                partyStarTileKey = cacheKey;
+            }
+
+            layer.style.setProperty('height', '0px', 'important');
+            const fullHeight = Math.max(main.scrollHeight, main.clientHeight);
 
             layer.style.setProperty('position', 'absolute', 'important');
             layer.style.setProperty('top', '0', 'important');
             layer.style.setProperty('left', '0', 'important');
             layer.style.setProperty('width', '100%', 'important');
-            layer.style.setProperty(
-                'height',
-                `${Math.max(main.scrollHeight, main.clientHeight)}px`,
-                'important'
-            );
-            layer.style.setProperty('overflow', 'hidden', 'important');
+            layer.style.setProperty('height', `${fullHeight}px`, 'important');
             layer.style.setProperty('pointer-events', 'none', 'important');
             layer.style.setProperty('z-index', '0', 'important');
             layer.style.setProperty('display', 'block', 'important');
-
-            let tiles = [...layer.querySelectorAll('canvas')];
-
-            if (
-                tiles.length !== 2 ||
-                layer.dataset.width !== String(tileWidth) ||
-                layer.dataset.height !== String(tileHeight) ||
-                layer.dataset.dpr !== String(dpr)
-            ) {
-                const cachedTile = buildPartyStarTile(tileWidth, tileHeight, dpr);
-                layer.replaceChildren();
-                tiles = [];
-
-                for (let i = 0; i < 2; i++) {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = cachedTile.width;
-                    canvas.height = cachedTile.height;
-
-                    Object.assign(canvas.style, {
-                        position: 'absolute',
-                        left: '0',
-                        width: `${tileWidth}px`,
-                        height: `${tileHeight}px`,
-                        pointerEvents: 'none'
-                    });
-
-                    const ctx = canvas.getContext('2d');
-                    if (ctx) ctx.drawImage(cachedTile, 0, 0);
-
-                    layer.appendChild(canvas);
-                    tiles.push(canvas);
-                }
-
-                layer.dataset.width = String(tileWidth);
-                layer.dataset.height = String(tileHeight);
-                layer.dataset.dpr = String(dpr);
-            }
-
-            function positionTiles() {
-                const isParty = document.body.classList.contains('theme-party');
-                layer.style.setProperty('display', isParty ? 'block' : 'none', 'important');
-                if (!isParty || tiles.length !== 2) return;
-
-                const scrollY = main.scrollTop;
-                const firstY = Math.floor(scrollY / tileHeight) * tileHeight;
-                tiles[0].style.top = `${firstY}px`;
-                tiles[1].style.top = `${firstY + tileHeight}px`;
-            }
-
-            if (!main.dataset.partyScrollAttached) {
-                main.addEventListener('scroll', positionTiles, {
-                    passive: true
-                });
-                main.dataset.partyScrollAttached = 'true';
-            }
+            layer.style.setProperty('background-image', `url("${partyStarTileUrl}")`, 'important');
+            layer.style.setProperty('background-repeat', 'repeat-y', 'important');
+            layer.style.setProperty('background-size', `${tileWidth}px ${tileHeight}px`, 'important');
+            layer.style.setProperty('background-position', '0 0', 'important');
 
             if (!window.partyStarsResizeHandlerInstalled) {
                 window.addEventListener('resize', () => {
@@ -4364,9 +4321,8 @@
                 });
                 window.partyStarsResizeHandlerInstalled = true;
             }
-
-            positionTiles();
         }
+
 
 
         let partyStarsObserverInstalled = false;
@@ -4520,7 +4476,8 @@
 
             const localCodeToPack = {
                 DARKMODE182747: 'dark',
-                LIGHTMODE746527: 'light'
+                LIGHTMODE746527: 'light',
+                pty: 'party'
             };
 
             const localPack = localCodeToPack[code];
