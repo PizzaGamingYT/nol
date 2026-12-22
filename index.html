@@ -2004,9 +2004,12 @@
             }
 
             body.theme-party #topbar,
-            body.theme-party #ticker,
-            body.theme-party #sidebar {
+            body.theme-party #ticker {
                 z-index: 9999;
+            }
+
+            body.theme-party #sidebar {
+                z-index: 9997;
             }
 
             body.theme-party #main {
@@ -3596,7 +3599,8 @@
             const main = document.getElementById('main');
             const sidebar = document.getElementById('sidebar');
             sidebar.innerHTML = '';
-
+            const existingStars = document.getElementById('partyStarsLayer');
+            if (existingStars) existingStars.style.setProperty('height', '0px', 'important');
             main.innerHTML = `
         <div id="searchWrap">
             <div class="searchBox">
@@ -3605,7 +3609,7 @@
             </div>
         </div>
     `;
-
+            if (existingStars) main.prepend(existingStars);
             const search = document.getElementById("search");
             search.value = filter;
             search.addEventListener("input", (e) => {
@@ -4170,28 +4174,118 @@
             return height;
         }
 
+        let partyStarTileCache = null;
+
+        function buildPartyStarTile(tileWidth, tileHeight, dpr) {
+            if (
+                partyStarTileCache &&
+                partyStarTileCache.width === Math.ceil(tileWidth * dpr) &&
+                partyStarTileCache.height === Math.ceil(tileHeight * dpr)
+            ) {
+                return partyStarTileCache;
+            }
+
+            const offscreen = document.createElement('canvas');
+            offscreen.width = Math.ceil(tileWidth * dpr);
+            offscreen.height = Math.ceil(tileHeight * dpr);
+
+            const ctx = offscreen.getContext('2d');
+            if (!ctx) return offscreen;
+
+            ctx.scale(dpr, dpr);
+
+            const colors = [{
+                    core: '#ffffff',
+                    glow: 'rgba(255, 255, 255, 0.55)'
+                },
+                {
+                    core: '#f4eaff',
+                    glow: 'rgba(224, 170, 255, 0.6)'
+                },
+                {
+                    core: '#e8f7ff',
+                    glow: 'rgba(112, 228, 255, 0.55)'
+                },
+                {
+                    core: '#ffe8f3',
+                    glow: 'rgba(255, 112, 166, 0.55)'
+                },
+                {
+                    core: '#fff4cf',
+                    glow: 'rgba(255, 214, 112, 0.55)'
+                }
+            ];
+
+            const count = Math.round((tileWidth * tileHeight) / 6500);
+
+            for (let j = 0; j < count; j++) {
+                const x = Math.random() * tileWidth;
+                const y = Math.random() * tileHeight;
+                const size = 2.5 + Math.random() * 4.5;
+                const alpha = 0.45 + Math.random() * 0.55;
+                const palette = colors[Math.floor(Math.random() * colors.length)];
+                const isBright = Math.random() < 0.45;
+
+                if (isBright) {
+                    const glowRadius = size * 3.2;
+                    const grad = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
+                    grad.addColorStop(0, palette.glow);
+                    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.globalAlpha = alpha * 0.85;
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = palette.core;
+                const inner = size * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(x, y - size);
+                ctx.quadraticCurveTo(x, y, x + size, y);
+                ctx.quadraticCurveTo(x, y, x, y + size);
+                ctx.quadraticCurveTo(x, y, x - size, y);
+                ctx.quadraticCurveTo(x, y, x, y - size);
+                ctx.closePath();
+                ctx.fill();
+
+                if (isBright) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(x, y, inner * 1.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            partyStarTileCache = offscreen;
+            return offscreen;
+        }
+
         function renderPartyStars() {
             const main = document.getElementById('main');
             if (!main) return;
 
+            const active = document.body.classList.contains('theme-party');
             let layer = document.getElementById('partyStarsLayer');
+
+            if (!active) {
+                if (layer) layer.style.setProperty('display', 'none', 'important');
+                return;
+            }
 
             if (!layer || layer.tagName !== 'DIV') {
                 const replacement = document.createElement('div');
                 replacement.id = 'partyStarsLayer';
                 replacement.setAttribute('aria-hidden', 'true');
-
                 if (layer) layer.replaceWith(replacement);
                 else main.prepend(replacement);
-
                 layer = replacement;
             }
 
-            const active = document.body.classList.contains('theme-party');
             const tileHeight = Math.max(main.clientHeight, 400);
             const tileWidth = Math.max(main.clientWidth, 1);
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
             layer.style.setProperty('position', 'absolute', 'important');
             layer.style.setProperty('top', '0', 'important');
@@ -4205,10 +4299,9 @@
             layer.style.setProperty('overflow', 'hidden', 'important');
             layer.style.setProperty('pointer-events', 'none', 'important');
             layer.style.setProperty('z-index', '0', 'important');
-            layer.style.setProperty('display', active ? 'block' : 'none', 'important');
+            layer.style.setProperty('display', 'block', 'important');
 
             let tiles = [...layer.querySelectorAll('canvas')];
-
 
             if (
                 tiles.length !== 2 ||
@@ -4216,19 +4309,14 @@
                 layer.dataset.height !== String(tileHeight) ||
                 layer.dataset.dpr !== String(dpr)
             ) {
+                const cachedTile = buildPartyStarTile(tileWidth, tileHeight, dpr);
                 layer.replaceChildren();
                 tiles = [];
 
-                const colors = [
-                    '#ffffff', '#f4eaff', '#e8f7ff',
-                    '#ffe8f3', '#fff4cf'
-                ];
-
                 for (let i = 0; i < 2; i++) {
                     const canvas = document.createElement('canvas');
-
-                    canvas.width = Math.ceil(tileWidth * dpr);
-                    canvas.height = Math.ceil(tileHeight * dpr);
+                    canvas.width = cachedTile.width;
+                    canvas.height = cachedTile.height;
 
                     Object.assign(canvas.style, {
                         position: 'absolute',
@@ -4239,27 +4327,7 @@
                     });
 
                     const ctx = canvas.getContext('2d');
-                    if (!ctx) continue;
-
-                    ctx.scale(dpr, dpr);
-
-
-                    const count = Math.round(tileWidth * tileHeight / 5000);
-
-                    for (let j = 0; j < count; j++) {
-                        ctx.globalAlpha = 0.3 + Math.random() * 0.55;
-                        ctx.fillStyle =
-                            colors[Math.floor(Math.random() * colors.length)];
-                        ctx.font = `${5 + Math.random() * 8}px Arial, sans-serif`;
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-
-                        ctx.fillText(
-                            Math.random() < 0.65 ? '✦' : '✧',
-                            Math.random() * tileWidth,
-                            Math.random() * tileHeight
-                        );
-                    }
+                    if (ctx) ctx.drawImage(cachedTile, 0, 0);
 
                     layer.appendChild(canvas);
                     tiles.push(canvas);
@@ -4271,33 +4339,21 @@
             }
 
             function positionTiles() {
-                const isParty =
-                    document.body.classList.contains('theme-party');
-
-                layer.style.setProperty(
-                    'display',
-                    isParty ? 'block' : 'none',
-                    'important'
-                );
-
+                const isParty = document.body.classList.contains('theme-party');
+                layer.style.setProperty('display', isParty ? 'block' : 'none', 'important');
                 if (!isParty || tiles.length !== 2) return;
-
 
                 const scrollY = main.scrollTop;
                 const firstY = Math.floor(scrollY / tileHeight) * tileHeight;
-
-
                 tiles[0].style.top = `${firstY}px`;
                 tiles[1].style.top = `${firstY + tileHeight}px`;
             }
 
-
-            if (!layer.dataset.scrollHandlerAttached) {
+            if (!main.dataset.partyScrollAttached) {
                 main.addEventListener('scroll', positionTiles, {
                     passive: true
                 });
-
-                layer.dataset.scrollHandlerAttached = 'true';
+                main.dataset.partyScrollAttached = 'true';
             }
 
             if (!window.partyStarsResizeHandlerInstalled) {
@@ -4306,15 +4362,16 @@
                         renderPartyStars();
                     }
                 });
-
                 window.partyStarsResizeHandlerInstalled = true;
             }
 
             positionTiles();
         }
 
+
         let partyStarsObserverInstalled = false;
         let starlightRunning = false;
+        let starlightAnimId = null;
 
         function ensurePartyStarsObserver() {
             if (partyStarsObserverInstalled) return;
@@ -4962,94 +5019,94 @@ ${isAdmin ? `
         }
 
         function burstPartyFirework(x, y, color) {
-    const shapes = ['ring', 'double', 'star', 'spiral', 'willow'];
-    const shape = shapes[Math.floor(Math.random() * shapes.length)];
-    const baseSize = 3.2 + Math.random() * 1.8;
+            const shapes = ['ring', 'double', 'star', 'spiral', 'willow'];
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            const baseSize = 3.2 + Math.random() * 1.8;
 
-    const altColor = PARTY_FIREWORK_COLORS[Math.floor(Math.random() * PARTY_FIREWORK_COLORS.length)];
+            const altColor = PARTY_FIREWORK_COLORS[Math.floor(Math.random() * PARTY_FIREWORK_COLORS.length)];
 
-    const spawnParticle = (vx, vy, pColor, sizeMult = 1, decayRate = null, grav = null) => {
-        partyFireworkParticles.push({
-            x,
-            y,
-            vx,
-            vy,
-            color: pColor,
-            size: baseSize * sizeMult * (0.75 + Math.random() * 0.5),
-            life: 1,
-            decay: decayRate ?? (0.016 + Math.random() * 0.012),
-            gravity: grav ?? (0.035 + Math.random() * 0.025)
-        });
-    };
+            const spawnParticle = (vx, vy, pColor, sizeMult = 1, decayRate = null, grav = null) => {
+                partyFireworkParticles.push({
+                    x,
+                    y,
+                    vx,
+                    vy,
+                    color: pColor,
+                    size: baseSize * sizeMult * (0.75 + Math.random() * 0.5),
+                    life: 1,
+                    decay: decayRate ?? (0.016 + Math.random() * 0.012),
+                    gravity: grav ?? (0.035 + Math.random() * 0.025)
+                });
+            };
 
-    if (shape === 'double') {
-        const outerCount = 26;
-        const innerCount = 16;
-        for (let i = 0; i < outerCount; i++) {
-            const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.08;
-            const speed = 3.8 + Math.random() * 1.2;
-            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
-        }
-        for (let i = 0; i < innerCount; i++) {
-            const angle = (Math.PI * 2 * i) / innerCount;
-            const speed = 1.9 + Math.random() * 0.6;
-            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, altColor, 0.85);
-        }
-    } else if (shape === 'star') {
-        const points = 5;
-        const particlesPerEdge = 6;
-        const total = points * particlesPerEdge;
-        const rotation = Math.random() * Math.PI * 2;
-        for (let i = 0; i < total; i++) {
-            const t = (i / total) * Math.PI * 2;
-            const edgeProgress = ((i % particlesPerEdge) / particlesPerEdge);
-            const isFirstHalf = edgeProgress < 0.5;
-            const localT = isFirstHalf ? edgeProgress * 2 : (1 - edgeProgress) * 2;
-            const radius = 1.8 + localT * 3.4;
-            const angle = t + rotation;
-            spawnParticle(Math.cos(angle) * radius, Math.sin(angle) * radius, color, 0.95);
-        }
-    } else if (shape === 'spiral') {
-        const arms = 4;
-        const perArm = 8;
-        const spinDir = Math.random() < 0.5 ? 1 : -1;
-        const baseRotation = Math.random() * Math.PI * 2;
-        for (let a = 0; a < arms; a++) {
-            const armOffset = (Math.PI * 2 * a) / arms;
-            for (let j = 0; j < perArm; j++) {
-                const progress = (j + 1) / perArm;
-                const speed = 1.2 + progress * 4.0;
-                const twist = progress * 1.35 * spinDir;
-                const angle = baseRotation + armOffset + twist;
-                const pColor = j % 2 === 0 ? color : altColor;
-                spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, pColor, 0.9);
+            if (shape === 'double') {
+                const outerCount = 26;
+                const innerCount = 16;
+                for (let i = 0; i < outerCount; i++) {
+                    const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.08;
+                    const speed = 3.8 + Math.random() * 1.2;
+                    spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
+                }
+                for (let i = 0; i < innerCount; i++) {
+                    const angle = (Math.PI * 2 * i) / innerCount;
+                    const speed = 1.9 + Math.random() * 0.6;
+                    spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, altColor, 0.85);
+                }
+            } else if (shape === 'star') {
+                const points = 5;
+                const particlesPerEdge = 6;
+                const total = points * particlesPerEdge;
+                const rotation = Math.random() * Math.PI * 2;
+                for (let i = 0; i < total; i++) {
+                    const t = (i / total) * Math.PI * 2;
+                    const edgeProgress = ((i % particlesPerEdge) / particlesPerEdge);
+                    const isFirstHalf = edgeProgress < 0.5;
+                    const localT = isFirstHalf ? edgeProgress * 2 : (1 - edgeProgress) * 2;
+                    const radius = 1.8 + localT * 3.4;
+                    const angle = t + rotation;
+                    spawnParticle(Math.cos(angle) * radius, Math.sin(angle) * radius, color, 0.95);
+                }
+            } else if (shape === 'spiral') {
+                const arms = 4;
+                const perArm = 8;
+                const spinDir = Math.random() < 0.5 ? 1 : -1;
+                const baseRotation = Math.random() * Math.PI * 2;
+                for (let a = 0; a < arms; a++) {
+                    const armOffset = (Math.PI * 2 * a) / arms;
+                    for (let j = 0; j < perArm; j++) {
+                        const progress = (j + 1) / perArm;
+                        const speed = 1.2 + progress * 4.0;
+                        const twist = progress * 1.35 * spinDir;
+                        const angle = baseRotation + armOffset + twist;
+                        const pColor = j % 2 === 0 ? color : altColor;
+                        spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, pColor, 0.9);
+                    }
+                }
+            } else if (shape === 'willow') {
+                const count = 36;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+                    const speed = 1.4 + Math.random() * 3.2;
+                    spawnParticle(
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed - 0.6,
+                        i % 3 === 0 ? '#ffd43b' : color,
+                        0.85,
+                        0.011 + Math.random() * 0.006,
+                        0.055
+                    );
+                }
+            } else {
+                const count = 22 + Math.floor(Math.random() * 13);
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.13;
+                    const speed = 2 + Math.random() * 3.8;
+                    spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
+                }
             }
-        }
-    } else if (shape === 'willow') {
-        const count = 36;
-        for (let i = 0; i < count; i++) {
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-            const speed = 1.4 + Math.random() * 3.2;
-            spawnParticle(
-                Math.cos(angle) * speed,
-                Math.sin(angle) * speed - 0.6,
-                i % 3 === 0 ? '#ffd43b' : color,
-                0.85,
-                0.011 + Math.random() * 0.006,
-                0.055
-            );
-        }
-    } else {
-        const count = 22 + Math.floor(Math.random() * 13);
-        for (let i = 0; i < count; i++) {
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.13;
-            const speed = 2 + Math.random() * 3.8;
-            spawnParticle(Math.cos(angle) * speed, Math.sin(angle) * speed, color, 1);
-        }
-    }
 
-    spawnParticle(0, 0, '#ffffff', 1.4, 0.055, 0);
-}
+            spawnParticle(0, 0, '#ffffff', 1.4, 0.055, 0);
+        }
 
         function drawPartyRocket(rocket) {
             const ctx = partyFireworkCtx;
@@ -5168,7 +5225,12 @@ ${isAdmin ? `
         if (document.body.classList.contains('theme-party')) startPartyFireworks();
 
         function startStarlightTheme() {
-            if (starlightRunning || !document.body.classList.contains('theme-starlight')) return;
+            if (!document.body.classList.contains('theme-starlight')) return;
+            if (starlightAnimId !== null) {
+                cancelAnimationFrame(starlightAnimId);
+                starlightAnimId = null;
+            }
+
             const canvas = document.getElementById('starlightCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -5183,34 +5245,30 @@ ${isAdmin ? `
                 h = 0,
                 starX = 0,
                 starY = 0;
-            let mouseTargetX = 0;
-let mouseTargetY = 0;
-let currentOffsetX = 0;
-let currentOffsetY = 0;
-const maxParallax = 24 * preset.resScale;
+            let normMouseX = 0;
+            let normMouseY = 0;
+            let smoothMouseX = 0;
+            let smoothMouseY = 0;
 
-function handleStarlightMouseMove(e) {
-    if (quality === 'low') return;
-    const normX = (e.clientX / window.innerWidth) * 2 - 1;
-    const normY = (e.clientY / window.innerHeight) * 2 - 1;
-    mouseTargetX = normX * maxParallax;
-    mouseTargetY = normY * maxParallax;
-}
+            if (window._starlightMouseHandler) {
+                window.removeEventListener('mousemove', window._starlightMouseHandler);
+                window._starlightMouseHandler = null;
+            }
 
-if (window._starlightMouseHandler) {
-    window.removeEventListener('mousemove', window._starlightMouseHandler);
-}
-if (quality !== 'low') {
-    window._starlightMouseHandler = handleStarlightMouseMove;
-    window.addEventListener('mousemove', window._starlightMouseHandler, { passive: true });
-} else {
-    window._starlightMouseHandler = null;
-}
+            if (quality !== 'low') {
+                window._starlightMouseHandler = (e) => {
+                    normMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                    normMouseY = (e.clientY / window.innerHeight) * 2 - 1;
+                };
+                window.addEventListener('mousemove', window._starlightMouseHandler, {
+                    passive: true
+                });
+            }
 
             let bgStars = [];
             let debris = [];
             const starScale = 3.3;
-            const starAngle = -0.17;
+            const baseStarAngle = -0.17;
 
             function resizeStarlight() {
                 const oldW = w || window.innerWidth * preset.resScale;
@@ -5243,8 +5301,9 @@ if (quality !== 'low') {
                 x: Math.random() * w,
                 y: Math.random() * h,
                 r: (Math.random() * 1.5 + 0.25) * preset.resScale,
+                depth: Math.random() * 0.45 + 0.15,
                 phase: Math.random() * Math.PI * 2,
-                speed: Math.random() * 0.025 + 0.008
+                speed: Math.random() * 0.02 + 0.006
             }));
 
             debris = preset.debrisEnabled ? Array.from({
@@ -5252,11 +5311,12 @@ if (quality !== 'low') {
             }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                vx: (Math.random() - 0.5) * 0.3 * preset.resScale,
-                vy: (Math.random() - 0.5) * 0.3 * preset.resScale,
+                vx: (Math.random() - 0.5) * 0.22 * preset.resScale,
+                vy: (Math.random() - 0.5) * 0.22 * preset.resScale,
                 size: (Math.random() * 4.5 + 1.5) * preset.resScale,
+                depth: Math.random() * 0.65 + 0.35,
                 angle: Math.random() * Math.PI * 2,
-                spin: (Math.random() - 0.5) * 0.012,
+                spin: (Math.random() - 0.5) * 0.009,
                 alpha: Math.random() * 0.35 + 0.08
             })) : [];
 
@@ -5276,11 +5336,12 @@ if (quality !== 'low') {
                 return {
                     ox,
                     oy,
+                    z: (Math.random() - 0.5) * 2,
                     r: (Math.random() * 1.7 + 0.4) * preset.resScale,
                     color: dist < 45 * starScale ? '255, 253, 240' : dist < 110 * starScale ? '255, 215, 115' : '210, 135, 45',
                     alpha: Math.random() * 0.72 + 0.2,
                     phase: Math.random() * Math.PI * 2,
-                    speed: Math.random() * 0.03 + 0.01
+                    speed: Math.random() * 0.025 + 0.008
                 };
             });
 
@@ -5303,12 +5364,13 @@ if (quality !== 'low') {
                 ctx.restore();
             }
 
-            function drawStarGlow() {
-                const pulse = Math.sin(t * 0.03) * 11 * preset.resScale;
+            function drawStarGlow(centerX, centerY, angle, tiltX, tiltY) {
+                const pulse = Math.sin(t * 0.022) * 9 * preset.resScale;
                 const scaledStar = starScale * preset.resScale;
                 ctx.save();
-ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
-                ctx.rotate(starAngle);
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle);
+                ctx.scale(tiltX, tiltY);
                 ctx.globalCompositeOperation = 'lighter';
 
                 const core = ctx.createRadialGradient(0, 0, 4 * preset.resScale, 0, 0, 140 * scaledStar + pulse);
@@ -5328,44 +5390,59 @@ ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
 
             function animateStarlight(now) {
                 if (!document.body.classList.contains('theme-starlight') || getStarlightQuality() !== quality) {
-    starlightRunning = false;
-    if (window._starlightResizeHandler) {
-        window.removeEventListener('resize', window._starlightResizeHandler);
-        window._starlightResizeHandler = null;
-    }
-    if (window._starlightMouseHandler) {
-        window.removeEventListener('mousemove', window._starlightMouseHandler);
-        window._starlightMouseHandler = null;
-    }
-    ctx.clearRect(0, 0, w, h);
-    return;
-}
-                requestAnimationFrame(animateStarlight);
+                    starlightRunning = false;
+                    starlightAnimId = null;
+                    if (window._starlightResizeHandler) {
+                        window.removeEventListener('resize', window._starlightResizeHandler);
+                        window._starlightResizeHandler = null;
+                    }
+                    if (window._starlightMouseHandler) {
+                        window.removeEventListener('mousemove', window._starlightMouseHandler);
+                        window._starlightMouseHandler = null;
+                    }
+                    ctx.clearRect(0, 0, w, h);
+                    return;
+                }
+                starlightAnimId = requestAnimationFrame(animateStarlight);
 
                 if (document.hidden || now - lastFrameTime < frameInterval) return;
                 lastFrameTime = now;
                 t++;
+
                 if (quality !== 'low') {
-    currentOffsetX += (mouseTargetX - currentOffsetX) * 0.06;
-    currentOffsetY += (mouseTargetY - currentOffsetY) * 0.06;
-} else {
-    currentOffsetX = 0;
-    currentOffsetY = 0;
-}
+                    smoothMouseX += (normMouseX - smoothMouseX) * 0.03;
+                    smoothMouseY += (normMouseY - smoothMouseY) * 0.03;
+                } else {
+                    smoothMouseX = 0;
+                    smoothMouseY = 0;
+                }
+
+                const floatX = Math.sin(t * 0.008) * 4 * preset.resScale;
+                const floatY = Math.cos(t * 0.006) * 4.5 * preset.resScale;
+                const camX = smoothMouseX * 8.5 * preset.resScale;
+                const camY = smoothMouseY * 8.5 * preset.resScale;
+
+                const currentAngle = baseStarAngle + smoothMouseX * 0.035 + Math.sin(t * 0.005) * 0.01;
+                const tiltX = 1 - Math.abs(smoothMouseX) * 0.03;
+                const tiltY = 1 - Math.abs(smoothMouseY) * 0.03;
+                const depthShiftX = smoothMouseX * 9 * preset.resScale;
+                const depthShiftY = smoothMouseY * 9 * preset.resScale;
 
                 ctx.clearRect(0, 0, w, h);
 
                 bgStars.forEach(s => {
                     s.phase += s.speed;
+                    const sx = (s.x - camX * s.depth + w) % w;
+                    const sy = (s.y - camY * s.depth + h) % h;
                     const a = (Math.sin(s.phase) + 1) * 0.38;
                     ctx.fillStyle = `rgba(255, 248, 235, ${a})`;
                     if (quality === 'high') {
                         ctx.beginPath();
-                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
                         ctx.fill();
                     } else {
                         const d = s.r * 1.8;
-                        ctx.fillRect(s.x - s.r, s.y - s.r, d, d);
+                        ctx.fillRect(sx - s.r, sy - s.r, d, d);
                     }
                 });
 
@@ -5373,25 +5450,31 @@ ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
                     d.x = (d.x + d.vx + w) % w;
                     d.y = (d.y + d.vy + h) % h;
                     d.angle += d.spin;
+                    const dx = (d.x - camX * d.depth + w) % w;
+                    const dy = (d.y - camY * d.depth + h) % h;
                     ctx.save();
-                    ctx.translate(d.x, d.y);
+                    ctx.translate(dx, dy);
                     ctx.rotate(d.angle);
                     ctx.fillStyle = `rgba(200, 190, 220, ${d.alpha})`;
                     ctx.fillRect(-d.size / 2, -d.size / 3, d.size, d.size * 0.6);
                     ctx.restore();
                 });
 
-                drawStarGlow();
+                const starCenterX = starX + floatX - camX * 0.55;
+                const starCenterY = starY + floatY - camY * 0.55;
+
+                drawStarGlow(starCenterX, starCenterY, currentAngle, tiltX, tiltY);
 
                 ctx.save();
-ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
-                ctx.rotate(starAngle);
+                ctx.translate(starCenterX, starCenterY);
+                ctx.rotate(currentAngle);
+                ctx.scale(tiltX, tiltY);
                 ctx.globalCompositeOperation = 'lighter';
 
                 dust.forEach(p => {
                     p.phase += p.speed;
-                    const x = p.ox + Math.cos(p.phase) * 3.2 * preset.resScale;
-                    const y = p.oy + Math.sin(p.phase * 0.9) * 3.2 * preset.resScale;
+                    const x = p.ox + p.z * depthShiftX + Math.cos(p.phase) * 2.5 * preset.resScale;
+                    const y = p.oy + p.z * depthShiftY + Math.sin(p.phase * 0.9) * 2.5 * preset.resScale;
                     const flicker = 0.5 + 0.5 * Math.sin(p.phase * 1.5);
                     ctx.fillStyle = `rgba(${p.color}, ${p.alpha * flicker})`;
                     if (quality === 'high') {
@@ -5407,9 +5490,8 @@ ctx.translate(starX + currentOffsetX, starY + currentOffsetY);
                 ctx.restore();
             }
 
-            requestAnimationFrame(animateStarlight);
+            starlightAnimId = requestAnimationFrame(animateStarlight);
         }
-
 
 
         if (document.body.classList.contains('theme-starlight')) {
