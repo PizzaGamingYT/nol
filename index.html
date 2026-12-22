@@ -4783,40 +4783,346 @@ ${isAdmin ? `
             applyTickerSetting();
         }
 
-        function clearData() {
-            alertConfirm("Delete ALL data?", () => {
-                localStorage.clear();
-                location.reload();
-            });
+        const TYPED_ARRAYS = {
+            Int8Array,
+            Uint8Array,
+            Uint8ClampedArray,
+            Int16Array,
+            Uint16Array,
+            Int32Array,
+            Uint32Array,
+            Float32Array,
+            Float64Array,
+            BigInt64Array,
+            BigUint64Array,
+            DataView,
+            ...(typeof Float16Array !== 'undefined' ? {
+                Float16Array
+            } : {})
+        };
+        (() => {
+            try {
+                const orig = indexedDB.open.bind(indexedDB);
+                indexedDB.open = function(name, ...rest) {
+                    if (typeof name === 'string' && name) {
+                        try {
+                            const k = new Set(JSON.parse(localStorage.getItem('ngKnownIDBs') || '[]'));
+                            if (!k.has(name)) {
+                                k.add(name);
+                                localStorage.setItem('ngKnownIDBs', JSON.stringify([...k]))
+                            }
+                        } catch (_) {}
+                    }
+                    return orig(name, ...rest)
+                }
+            } catch (_) {}
+        })();
+        async function getAllIDBNames() {
+            const names = new Set();
+            try {
+                const k = JSON.parse(localStorage.getItem('ngKnownIDBs') || '[]');
+                if (Array.isArray(k)) k.forEach(n => n && names.add(n))
+            } catch (_) {}
+            if (indexedDB.databases) {
+                try {
+                    (await indexedDB.databases()).forEach(d => d && d.name && names.add(d.name))
+                } catch (_) {}
+            }
+            return [...names]
         }
 
-        function exportNGS() {
+        function bytesToBase64(u) {
+            let b = '';
+            for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+            return btoa(b)
+        }
+
+        function base64ToBytes(s) {
+            const b = atob(s),
+                u = new Uint8Array(b.length);
+            for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+            return u
+        }
+        async function serializeIDBValue(v, seen = new WeakSet()) {
+            if (typeof v === 'bigint') return {
+                __type: 'BigInt',
+                data: v.toString()
+            };
+            if (v === null || v === undefined || typeof v !== 'object') return v;
+            if (v instanceof Date) return {
+                __type: 'Date',
+                data: v.toISOString()
+            };
+            if (v instanceof RegExp) return {
+                __type: 'RegExp',
+                source: v.source,
+                flags: v.flags
+            };
+            if (v instanceof Error) return {
+                __type: 'Error',
+                name: v.name,
+                message: v.message,
+                stack: v.stack
+            };
+            if (typeof ImageData !== 'undefined' && v instanceof ImageData) return {
+                __type: 'ImageData',
+                width: v.width,
+                height: v.height,
+                b64: bytesToBase64(new Uint8Array(v.data.buffer, v.data.byteOffset, v.data.byteLength))
+            };
+            if (v instanceof Blob) return {
+                __type: v instanceof File ? 'File' : 'Blob',
+                name: v instanceof File ? v.name : undefined,
+                lastModified: v instanceof File ? v.lastModified : undefined,
+                mime: v.type,
+                b64: bytesToBase64(new Uint8Array(await v.arrayBuffer()))
+            };
+            if (v instanceof ArrayBuffer) return {
+                __type: 'ArrayBuffer',
+                b64: bytesToBase64(new Uint8Array(v))
+            };
+            if (ArrayBuffer.isView(v)) return {
+                __type: v.constructor.name,
+                b64: bytesToBase64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength))
+            };
+            if (seen.has(v)) return {
+                __type: 'Circular'
+            };
+            seen.add(v);
+            try {
+                if (v instanceof Map) return {
+                    __type: 'Map',
+                    data: await Promise.all(Array.from(v.entries()).map(async ([k, x]) => [await serializeIDBValue(k, seen), await serializeIDBValue(x, seen)]))
+                };
+                if (v instanceof Set) return {
+                    __type: 'Set',
+                    data: await Promise.all(Array.from(v.values()).map(x => serializeIDBValue(x, seen)))
+                };
+                if (Array.isArray(v)) return await Promise.all(v.map(x => serializeIDBValue(x, seen)));
+                const o = {};
+                for (const k of Object.keys(v)) o[k] = await serializeIDBValue(v[k], seen);
+                return o
+            } finally {
+                seen.delete(v)
+            }
+        }
+
+        function deserializeIDBValue(v) {
+            if (v === null || v === undefined || typeof v !== 'object') return v;
+            if (Array.isArray(v)) return v.map(deserializeIDBValue);
+            if (v.__type === 'Circular') return null;
+            if (v.__type === 'BigInt') return BigInt(v.data);
+            if (v.__type === 'Date') return new Date(v.data);
+            if (v.__type === 'RegExp') return new RegExp(v.source, v.flags);
+            if (v.__type === 'Error') {
+                const e = new Error(v.message);
+                e.name = v.name || 'Error';
+                if (v.stack) e.stack = v.stack;
+                return e
+            }
+            if (v.__type === 'Map') return new Map(v.data.map(([k, x]) => [deserializeIDBValue(k), deserializeIDBValue(x)]));
+            if (v.__type === 'Set') return new Set(v.data.map(deserializeIDBValue));
+            const g = () => v.b64 ? base64ToBytes(v.b64) : new Uint8Array(v.data);
+            if (v.__type === 'ImageData' && typeof ImageData !== 'undefined') return new ImageData(new Uint8ClampedArray(g().buffer), v.width, v.height);
+            if (v.__type === 'Blob') return new Blob([g()], {
+                type: v.mime || ''
+            });
+            if (v.__type === 'File') return new File([g()], v.name || 'file', {
+                type: v.mime || '',
+                lastModified: v.lastModified || Date.now()
+            });
+            if (v.__type === 'ArrayBuffer') return g().buffer;
+            if (v.__type && Object.prototype.hasOwnProperty.call(TYPED_ARRAYS, v.__type)) return new TYPED_ARRAYS[v.__type](g().buffer);
+            const o = {};
+            for (const k of Object.keys(v)) Object.defineProperty(o, k, {
+                value: deserializeIDBValue(v[k]),
+                enumerable: true,
+                configurable: true,
+                writable: true
+            });
+            return o
+        }
+
+        async function dumpAllIndexedDB() {
+            const dbNames = await getAllIDBNames(),
+                dump = {};
+            for (const dbName of dbNames) {
+                await new Promise(r => {
+                    const req = indexedDB.open(dbName);
+                    req.onsuccess = e => {
+                        const db = e.target.result,
+                            names = Array.from(db.objectStoreNames);
+                        if (!names.length) {
+                            db.close();
+                            return r()
+                        }
+                        dump[dbName] = {
+                            version: db.version,
+                            stores: {}
+                        };
+                        const tx = db.transaction(names, 'readonly'),
+                            raw = {};
+                        names.forEach(n => {
+                            const s = tx.objectStore(n);
+                            dump[dbName].stores[n] = {
+                                keyPath: s.keyPath,
+                                autoIncrement: s.autoIncrement,
+                                indexes: Array.from(s.indexNames).map(i => {
+                                    const x = s.index(i);
+                                    return {
+                                        name: x.name,
+                                        keyPath: x.keyPath,
+                                        multiEntry: x.multiEntry,
+                                        unique: x.unique
+                                    }
+                                }),
+                                records: []
+                            };
+                            raw[n] = [];
+                            s.openCursor().onsuccess = ev => {
+                                const c = ev.target.result;
+                                if (c) {
+                                    raw[n].push({
+                                        key: c.key,
+                                        value: c.value
+                                    });
+                                    c.continue()
+                                }
+                            }
+                        });
+                        tx.oncomplete = async () => {
+                            db.close();
+                            for (const n of names) {
+                                const out = [];
+                                for (const it of raw[n]) out.push({
+                                    key: await serializeIDBValue(it.key),
+                                    value: await serializeIDBValue(it.value)
+                                });
+                                dump[dbName].stores[n].records = out
+                            }
+                            r()
+                        };
+                        tx.onerror = () => {
+                            db.close();
+                            r()
+                        }
+                    };
+                    req.onerror = () => r()
+                })
+            }
+            return dump
+        }
+        async function restoreAllIndexedDB(dump) {
+            if (!dump || typeof dump !== 'object') return true;
+            let warn = false;
+            for (const [name, data] of Object.entries(dump)) {
+                const ok = await new Promise(r => {
+                    const del = indexedDB.deleteDatabase(name);
+                    del.onblocked = () => {
+                        if (!warn) {
+                            warn = true;
+                            if (typeof alertNotice === 'function') alertNotice("warning", "Please close any open game tabs before importing saves!")
+                        }
+                    };
+                    del.onerror = () => r(false);
+                    del.onsuccess = () => {
+                        const open = indexedDB.open(name, data.version || 1);
+                        open.onupgradeneeded = e => {
+                            const db = e.target.result;
+                            for (const [sn, sm] of Object.entries(data.stores || {})) {
+                                if (!db.objectStoreNames.contains(sn)) {
+                                    const s = db.createObjectStore(sn, {
+                                        keyPath: sm.keyPath,
+                                        autoIncrement: sm.autoIncrement
+                                    });
+                                    for (const ix of sm.indexes || []) s.createIndex(ix.name, ix.keyPath, {
+                                        multiEntry: ix.multiEntry,
+                                        unique: ix.unique
+                                    })
+                                }
+                            }
+                        };
+                        open.onsuccess = e => {
+                            const db = e.target.result,
+                                names = Object.keys(data.stores || {});
+                            if (!names.length) {
+                                db.close();
+                                return r(true)
+                            }
+                            const tx = db.transaction(names, 'readwrite');
+                            for (const [sn, sm] of Object.entries(data.stores)) {
+                                const s = tx.objectStore(sn),
+                                    hasKP = sm.keyPath !== null && sm.keyPath !== undefined;
+                                for (const rec of sm.records || []) {
+                                    const k = deserializeIDBValue(rec.key),
+                                        v = deserializeIDBValue(rec.value);
+                                    hasKP ? s.put(v) : s.put(v, k)
+                                }
+                            }
+                            tx.oncomplete = () => {
+                                db.close();
+                                r(true)
+                            };
+                            tx.onerror = () => {
+                                db.close();
+                                r(false)
+                            }
+                        };
+                        open.onerror = () => r(false)
+                    }
+                });
+                if (!ok) return false
+            }
+            return true
+        }
+
+        function clearData() {
+            const run = async () => {
+                const dbNames = await getAllIDBNames();
+                localStorage.clear();
+                await Promise.all(dbNames.map(n => new Promise(r => {
+                    const q = indexedDB.deleteDatabase(n);
+                    q.onsuccess = q.onerror = q.onblocked = r
+                })));
+                location.reload()
+            };
+            if (typeof alertConfirm === 'function') alertConfirm("Delete ALL data?", run);
+            else if (confirm("Delete ALL data?")) run()
+        }
+        async function exportNGS() {
+            if (typeof alertNotice === 'function') alertNotice("warning", "Exporting game data...");
             const saveData = {};
             for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
+                const k = localStorage.key(i);
                 try {
-                    saveData[key] = localStorage.getItem(key);
-                } catch (err) {
-                    alertNotice("warning", "Download failure.");
-                }
+                    saveData[k] = localStorage.getItem(k)
+                } catch (_) {}
             }
-            const finalData = {
-                created: new Date().toISOString(),
-                storage: saveData
-            };
-            const blob = new Blob(
-                [JSON.stringify(finalData, null, 2)], {
-                    type: 'application/json'
+            const idbData = await dumpAllIndexedDB(),
+                chunks = [`{"created":${JSON.stringify(new Date().toISOString())},"storage":${JSON.stringify(saveData)},"indexedDB":{`],
+                dbEntries = Object.entries(idbData);
+            dbEntries.forEach(([dbName, dbVal], di) => {
+                chunks.push(`${di?',':''}${JSON.stringify(dbName)}:{"version":${JSON.stringify(dbVal.version)},"stores":{`);
+                const storeEntries = Object.entries(dbVal.stores || {});
+                storeEntries.forEach(([sName, sVal], si) => {
+                    chunks.push(`${si?',':''}${JSON.stringify(sName)}:{"keyPath":${JSON.stringify(sVal.keyPath)},"autoIncrement":${JSON.stringify(sVal.autoIncrement)},"indexes":${JSON.stringify(sVal.indexes)},"records":[`);
+                    (sVal.records || []).forEach((rec, ri) => chunks.push(`${ri?',':''}${JSON.stringify(rec)}`));
+                    chunks.push(`]}`)
                 });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
+                chunks.push(`}}`)
+            });
+            chunks.push(`}}`);
+            const blob = new Blob(chunks, {
+                    type: 'application/json'
+                }),
+                url = URL.createObjectURL(blob),
+                a = document.createElement('a'),
+                now = new Date();
             a.href = url;
-            const now = new Date();
-            const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0') + '_' + String(now.getHours()).padStart(2, '0') + '-' + String(now.getMinutes()).padStart(2, '0');
-            a.download = `gd_${date}.ngs`;
+            a.download = `gd_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}-${String(now.getMinutes()).padStart(2,'0')}.ngs`;
             a.click();
-            URL.revokeObjectURL(url);
-            alertNotice("success", "Game data downloaded.");
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            if (typeof alertNotice === 'function') alertNotice("success", "Game data downloaded.")
         }
 
         function importNGS(file) {
@@ -4825,32 +5131,36 @@ ${isAdmin ? `
             reader.onload = function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (!data.storage) {
-                        alertNotice("warning", "Invalid or malformed .ngs file.");
-                        return;
+                    if (!data.storage && !data.indexedDB) {
+                        if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.");
+                        return
                     }
-                    alertConfirm("Overwrite ALL current game data?", () => {
-                        localStorage.clear();
-                        for (const key in data.storage) {
-                            try {
-                                localStorage.setItem(key, data.storage[key]);
-                            } catch (err) {
-                                console.log("Failed restoring:", key);
-                                alertNotice("warning", "Failed restoration.");
+                    const run = async () => {
+                        if (data.storage) {
+                            localStorage.clear();
+                            for (const k of Object.keys(data.storage)) {
+                                try {
+                                    localStorage.setItem(k, data.storage[k])
+                                } catch (_) {}
                             }
                         }
-                        alertNotice("success", "Game data restored.");
-                        setTimeout(() => {
-                            location.reload();
-                        }, 3000);
-                    });
+                        if (data.indexedDB && !(await restoreAllIndexedDB(data.indexedDB))) {
+                            if (typeof alertNotice === 'function') alertNotice("alert", "Failed restoring IndexedDB game saves.");
+                            return
+                        }
+                        if (typeof alertNotice === 'function') alertNotice("success", "Game data restored.");
+                        setTimeout(() => location.reload(), 2000)
+                    };
+                    if (typeof alertConfirm === 'function') alertConfirm("Overwrite ALL current game data?", run);
+                    else if (confirm("Overwrite ALL current game data?")) run()
                 } catch (err) {
                     console.error(err);
-                    alertNotice("warning", "Invalid or malformed .ngs file.");
+                    if (typeof alertNotice === 'function') alertNotice("warning", "Invalid or malformed .ngs file.")
                 }
             };
-            reader.readAsText(file);
+            reader.readAsText(file)
         }
+
 
         const UPDATE_CHECK_INTERVAL = 30_000;
         let currentVersion = null;
