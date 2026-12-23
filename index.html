@@ -2529,10 +2529,9 @@
         </div>
     </div>
     <script>
-        const API_URL = "https://ngz-api.cloud.mistral.run";
+        const API_URL = "https://ngz-api.nolsgames.workers.dev";
         let adminToken = null;
         let isAdmin = false;
-
 
         const alertTimestamps = [];
         let fatalErrorTriggered = false;
@@ -2559,6 +2558,9 @@
                     const badge = document.getElementById("activeUsersBadge");
                     if (badge && typeof data.activeUsers === "number") {
                         badge.textContent = `● ${data.activeUsers} active ${data.activeUsers === 1 ? 'user' : 'users'}`;
+                        if (typeof data.maxUsers === "number") {
+                            badge.title = `Players currently online (All-time record: ${data.maxUsers})`;
+                        }
                     }
                 }
             } catch (_) {}
@@ -3159,7 +3161,7 @@
             }
         }
         applyTickerSetting();
-        const TOU_VERSION = '2.1';
+        const TOU_VERSION = '2.2';
         const TOU_EFFECTIVE_DATE = 'December 16, 2026';
         const TOU_ACCEPTANCE_KEY = 'ngTermsAcceptance';
 
@@ -3236,7 +3238,7 @@
 
     <p>Nol’sGames relies on external providers to make the website available and deliver its features.</p>
 
-    <p>The website is hosted through <strong>GitHub Pages</strong> and routed through <strong>Cloudflare</strong> for content delivery, performance, security, DDoS protection, and website analytics, while <strong>jsDelivr</strong> delivers website resources, game lists, game files, and other content from external repositories. <strong>Koyeb</strong> hosts backend functionality used for administrative authentication, active-user counting, and certain validation features. <strong>Google Fonts</strong> provides fonts displayed on the website.</p>
+    <p>The website is hosted through <strong>GitHub Pages</strong> and routed through <strong>Cloudflare</strong> for content delivery, performance, security, DDoS protection, and website analytics, while <strong>jsDelivr</strong> delivers website resources, game lists, game files, and other content from external repositories. <strong>Cloudflare Workers</strong> hosts backend functionality used for administrative authentication, active-user counting, and certain validation features. <strong>Google Fonts</strong> provides fonts displayed on the website.</p>
 
     <p>Individual games and future features can also rely on additional external providers.</p>
 
@@ -3343,7 +3345,7 @@
 
     <p>If you have a question or concern about information handled directly by Nol’sGames, you can contact us using the details in Section 16.</p>
 
-    <p>If your request concerns information held by GitHub, Cloudflare, jsDelivr, Koyeb, an individual game developer, or another independent provider, you may need to contact that provider directly.</p>
+    <p>If your request concerns information held by GitHub, Cloudflare, jsDelivr, an individual game developer, or another independent provider, you may need to contact that provider directly.</p>
 
     <hr>
     <h3>9. DOWNLOADS & EXTERNAL FILES</h3>
