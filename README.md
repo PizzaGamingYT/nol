@@ -8,7 +8,7 @@ youve stumbled across the nolsgames main repository! nolsgames is a browser base
 you can play by using the awesome domain at [nolsgames.xyz](https://nolsgames.xyz)!
 <br>
 ## blocked at your school?
-we have a super awesome auto-updating file that can be downloaded with our terminal found [here](https://tinyurl.com/n-gmtm)!
+we have a super mega awesome auto-updating file that can be downloaded with our terminal found [here](https://tinyurl.com/n-gmtm)!
 
 <br>
 
